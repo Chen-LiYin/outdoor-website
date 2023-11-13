@@ -2,7 +2,8 @@ import Document, { Head, Html, Main, NextScript } from "next/document";
 
 class MyDocument extends Document {
   render() {
-    let description = "A General-Purpose Smart Screening Checklist System Text Mining of The Eletronic Medical System";
+    let description =
+      "A General-Purpose Smart Screening Checklist System Text Mining of The Eletronic Medical System";
     let ogimage = "../public/carryu_small_logo_white_background.png";
     let sitename = "carryuu.student.ncu.edu.tw";
     let title = "Smart Screening Checklist System";
@@ -20,8 +21,14 @@ class MyDocument extends Document {
           <meta name="twitter:description" content={description} />
           <meta property="og:image" content={ogimage} />
           <meta name="twitter:image" content={ogimage} />
+          <link rel="preconnect" href="https://fonts.googleapis.com" />
+          <link rel="preconnect" href="https://fonts.gstatic.com" />
+          <link
+            href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&display=swap"
+            rel="stylesheet"
+          ></link>
         </Head>
-        <body className="bg-[#f7f7f7] text-black">
+        <body className=" text-black">
           <Main />
           <NextScript />
         </body>
