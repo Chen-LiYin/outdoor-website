@@ -107,7 +107,7 @@ export default function Nav() {
                     <div
                       className={`${
                         isMobileView ? "" : "absolute"
-                      }  bg-white rounded-lg shadow w-44 group-hover:block fade-in`}
+                      }  bg-white rounded-lg shadow  w-36 group-hover:block fade-in`}
                       id="dropdownNavbar"
                     >
                       <ul className="py-2 text-sm text-gray-700">
