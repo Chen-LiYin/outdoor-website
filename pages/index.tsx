@@ -13,10 +13,9 @@ const Home: NextPage = () => {
         <div className="flex  items-center ">
           <Carousel autoSlide={true} />
         </div>
-
-        {/* Footer */}
-        <Footer />
       </div>
+      {/* Footer */}
+      <Footer />
     </div>
   );
 };
