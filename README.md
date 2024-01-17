@@ -4,8 +4,8 @@
 <h1 align="center">戶外文章部落格</h1>
 <h4 align="center">介紹相關登山及戶外知識，相關登山紀錄</h4>
 
-
 This document is written by 陳俐吟 [@Chen-LiYin](https://github.com/Chen-LiYin)
+
 # outdoor-website
 
 ## Table of Contents
@@ -13,6 +13,7 @@ This document is written by 陳俐吟 [@Chen-LiYin](https://github.com/Chen-LiYi
 > 閱讀過程中可以善用左上方 GitHub 內建目錄
 
 [outdoor-website](#outdoor-website)
+
 - [outdoor-website](#outdoor-website)
   - [Table of Contents](#table-of-contents)
     - [參考網站](#參考網站)
@@ -20,8 +21,8 @@ This document is written by 陳俐吟 [@Chen-LiYin](https://github.com/Chen-LiYi
     - [模組功能](#模組功能)
     - [安裝](#安裝)
 
-
 ### 參考網站
+
 - [浪跡旅攝](https://wellkangtoworld.com/)
 - [中央登山社](https://ncumt.student.ncu.edu.tw/)
 - [秘密基地](https://secretbaseoutdoor.com/)
@@ -35,7 +36,7 @@ This document is written by 陳俐吟 [@Chen-LiYin](https://github.com/Chen-LiYi
 | ---------------------------- | --------------------------------- |
 | 作業系統(OS)                 | Ubuntu 22.04 LTS                  |
 | 網站前端(Front End)          | TypeScript(Next.js)、Tailwind CSS |
-| 網站後端(Back End)           | node.js、expresss                  |
+| 網站後端(Back End)           | node.js、expresss                 |
 | 資料庫(Database)             | MongoDB、Mongoose                 |
 | 版本控制與程式碼託管平台     | Git、GitHub                       |
 | UI/UX 設計(Interface Design) | Figma                             |
@@ -46,26 +47,27 @@ This document is written by 陳俐吟 [@Chen-LiYin](https://github.com/Chen-LiYi
 ### 模組功能
 
 - 文章模組
-    - 新增文章
-        - 可以圖文並茂，並可以註解圖片內容
-        - 使用hackMD方式寫文章
-    - 修改文章
-    - 刪除文章
-    - 目錄模組(可以增加SEO)
-    - 標籤模組
-    - 相關文章推薦
-    - 留言模組
-        - 和信箱連動
+  - 新增文章
+    - 可以圖文並茂，並可以註解圖片內容
+    - 使用hackMD方式寫文章
+  - 修改文章
+  - 刪除文章
+  - 目錄模組(可以增加SEO)
+  - 標籤模組
+  - 相關文章推薦
+  - 留言模組
+    - 和信箱連動
 - 相簿模組
 - 影片模組(放YT影片連結)
 - 地圖模組
-    - 可以連動從去過的登山路線
-    - 地圖分層(古道類、百岳類、魯地圖、中級山類簡介)
+  - 可以連動從去過的登山路線
+  - 地圖分層(古道類、百岳類、魯地圖、中級山類簡介)
 - 後台模組(可以新增文章)
 
 <p align="right"><a href="#readme-top">back to top</a></p>
 
 ### 安裝
+
 1. Clone the repo
    ```sh
    git clone git@github.com:Chen-LiYin/outdoor-website.git
@@ -74,4 +76,4 @@ This document is written by 陳俐吟 [@Chen-LiYin](https://github.com/Chen-LiYi
    ```sh
    npm install
    ```
-<p align="right"><a href="#readme-top">back to top</a></p>- 
+   <p align="right"><a href="#readme-top">back to top</a></p>-

@@ -1,9 +1,13 @@
 import Head from "next/head";
 import Footer from "../components/Footer";
 import Carousel from "../components/Carousel";
+import YoutubeEmbed from "../components/YoutuberEmbed";
 import { NextPage } from "next";
 
 const Home: NextPage = () => {
+  const youtubeVideoUrl =
+    "https://www.youtube.com/embed/GTBu66TTJ7Y?si=TzB3FJo8DxaOObJx&amp;start=1";
+
   return (
     <div className=" font-noto-serif">
       <div className="flex max-w-6xl mx-auto flex-col py-2 min-h-screen">
@@ -11,7 +15,14 @@ const Home: NextPage = () => {
           <title>豬窩戶外工作室</title>
         </Head>
         <div className="flex  items-center ">
-          <Carousel autoSlide={true} />
+          <Carousel autoSlide={false} />
+        </div>
+        <div className=" bg-gray-200 h-[2px] mt-8 rounded-md"></div>
+        <div className="   pt-4 flex-col  mt-6">
+          <div className="justify-center m-1 items-center">
+            <p className="text-center text-xl mb-10">山行頻道</p>
+            <YoutubeEmbed url={youtubeVideoUrl} />
+          </div>
         </div>
       </div>
       {/* Footer */}

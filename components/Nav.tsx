@@ -111,7 +111,7 @@ export default function Nav() {
                         isMobileView
                           ? "w-[98%] mx-2 ease-out duration-500 "
                           : "absolute w-36"
-                      }  bg-white rounded-lg shadow z-20 mt-2  group-hover:block fade-in`}
+                      }  bg-white rounded-lg shadow-lg z-20 mt-2  group-hover:block fade-in`}
                       id="dropdownNavbar"
                     >
                       <ul className="py-2 text-sm text-gray-700">
