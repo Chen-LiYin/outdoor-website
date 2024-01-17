@@ -7,11 +7,11 @@ export default function Header() {
     <div>
       <header className="justify-between p-2  flex items-center">
         <Link href={"/"}>
-          <Image
+          {/* <Image
             src={require("../public/橫LOGO.svg")}
             alt="logo"
             width={250}
-          ></Image>
+          ></Image> */}
         </Link>
       </header>
     </div>

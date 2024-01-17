@@ -2,13 +2,16 @@
 import "../styles/globals.css";
 import Nav from "../components/Nav";
 import Header from "../components/Header";
+import { MobileProvider } from "../src/MobileContext";
 
 export default function MyApp({ Component, pageProps }) {
   return (
     <div className=" font-noto-serif">
-      <Header />
-      <Nav />
-      <Component {...pageProps} />
+      <MobileProvider>
+        <Header />
+        <Nav />
+        <Component {...pageProps} />
+      </MobileProvider>
     </div>
   );
 }

@@ -39,9 +39,9 @@ export default function Nav() {
   };
 
   return (
-    <div className="">
-      <nav className=" bg-white border-gray-200 items-center justify-between ">
-        <div className="max-w-screen-xl flex flex-wrap ml-4 py-3">
+    <div className="flex">
+      <nav className="bg-white border-gray-200  w-full mx-auto">
+        <div className="flex flex-wrap ml-4 py-3 items-center justify-center">
           <button
             className="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 "
             onClick={() => setIsNavExpanded(!isNavExpanded)}
@@ -107,7 +107,7 @@ export default function Nav() {
                     <div
                       className={`${
                         isMobileView ? "" : "absolute"
-                      }  bg-white rounded-lg shadow  w-36 group-hover:block fade-in`}
+                      }  bg-white rounded-lg shadow z-20  w-36 group-hover:block fade-in`}
                       id="dropdownNavbar"
                     >
                       <ul className="py-2 text-sm text-gray-700">
