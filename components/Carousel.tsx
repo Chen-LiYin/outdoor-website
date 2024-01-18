@@ -108,7 +108,7 @@ export default function Carousel({
             <div
               style={{
                 background:
-                  "linear-gradient(to bottom, rgba(39, 39, 39, 0), rgba(39, 39, 39, 0.8))",
+                  "linear-gradient(to bottom, rgba(39, 39, 39, 0), rgba(39, 39, 39, 1))",
               }}
               className="absolute w-full bottom-0 left-0 py-6 px-12 flex-col justify-end  text-white"
             >

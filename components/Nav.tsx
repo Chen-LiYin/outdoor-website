@@ -73,9 +73,8 @@ export default function Nav() {
           >
             <ul className="flex flex-col md:p-0 mt-4 border justify-center rounded-lg font-semibold bg-gray-50 md:space-x-8 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 md:bg-white ">
               <li className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100  md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0">
-                <Link href="/CheckList/CheckList">活動總覽</Link>
+                <Link href="/">活動總覽</Link>
               </li>
-
               <li
                 onMouseEnter={showDropdown}
                 onMouseLeave={hideDropdown}
@@ -111,7 +110,7 @@ export default function Nav() {
                         isMobileView
                           ? "w-[98%] mx-2 ease-out duration-500 "
                           : "absolute w-36"
-                      }  bg-white rounded-lg shadow-lg z-20 mt-2  group-hover:block fade-in`}
+                      }  bg-white rounded-lg shadow-lg z-20  group-hover:block fade-in`}
                       id="dropdownNavbar"
                     >
                       <ul className="py-2 text-sm text-gray-700">
@@ -174,6 +173,22 @@ export default function Nav() {
                   className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
                 >
                   日常隨筆
+                </a>
+              </li>{" "}
+              <li>
+                <a
+                  href="#"
+                  className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
+                >
+                  Q&A
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/Login/Login"
+                  className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
+                >
+                  登入
                 </a>
               </li>
             </ul>

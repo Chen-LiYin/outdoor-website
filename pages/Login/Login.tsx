@@ -5,13 +5,15 @@ import Image from "next/image";
 export default function Login() {
   return (
     <div>
-      <section className="bg-gray-50 min-h-screen flex items-center justify-center ">
+      <section className="h-[600px] flex items-center justify-center ">
         <div className="bg-gray-100 flex rounded-xl shadow-lg max-w-3xl ">
           <div className=" w-80 p-6 ">
-            <h1 className="text-xl font-bold text-black">電子病歷系統</h1>
-            <p className="my-4 text-sm font-mono text-gray-700">HI doctor! please login</p>
+            <h1 className="text-xl font-bold text-black">豬窩戶外工作室</h1>
+            <p className="my-4 text-sm font-mono text-gray-700">
+              HI Pigs! please login
+            </p>
 
-            <form className="flex flex-col gap-4 ">
+            <form className="flex font-mono flex-col gap-4 ">
               <input
                 className="p-2 mt-6 rounded-xl border"
                 type="text"
@@ -43,21 +45,21 @@ export default function Login() {
               >
                 Forget your password?
               </a>
-              
-              <button className="bg-[#002D74] rounded-xl font-mono text-white py-2" >
-               <Link href="/Homepage/Homepage"> Login</Link>
+
+              <button className="bg-[#002D74] rounded-xl font-mono text-white py-2">
+                <Link href="/Homepage/Homepage"> Login</Link>
               </button>
             </form>
           </div>
 
-          <div className="sm:block hidden w-1/2 bg-center bg-contain">
+          <div className="sm:block hidden w-1/2 bg-center bg-contain relative">
             <Image
-              className="rounded-xl opacity-80"
-              src={require("../../public/login.jpg")}
+              className="rounded-xl object-cover w-full h-full"
+              src={require("../../public/photo/007.jpg")}
               alt="logo"
               width={300}
               height={600}
-            ></Image>
+            />
           </div>
         </div>
       </section>
