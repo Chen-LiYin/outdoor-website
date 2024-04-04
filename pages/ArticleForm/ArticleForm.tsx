@@ -1,116 +1,263 @@
-import React from "react";
-import Link from "next/link";
-import { FaCircleUser } from "react-icons/fa6";
-import { MdPhotoSizeSelectActual } from "react-icons/md";
+import React, { useState } from "react";
+import MarkdownEdit from "../../components/ArticleForm/MarkdownEdit";
+import DatePicker from "react-datepicker";
+import { MdPhotoSizeSelectActual, MdDelete } from "react-icons/md";
+import "react-datepicker/dist/react-datepicker.css";
+import { FaCalendarAlt } from "react-icons/fa";
+import Select, { StylesConfig } from "react-select";
+import chroma from "chroma-js";
+import { ColourOption, colourOptions } from "../../data/color";
+
+//tag options 客製樣式
+const customStyles: StylesConfig<ColourOption, true> = {
+  control: (styles) => ({
+    ...styles,
+    backgroundColor: "white",
+    ":focus-within": {
+      border: "1px solid black", // 在 focus 時修改邊框顏色為黑色
+    },
+  }),
+  option: (styles, { data, isDisabled, isFocused, isSelected }) => {
+    const color = chroma(data.color);
+    return {
+      ...styles,
+      backgroundColor: isDisabled
+        ? undefined
+        : isSelected
+          ? data.color
+          : isFocused
+            ? color.alpha(0.1).css()
+            : undefined,
+      color: isDisabled
+        ? "#ccc"
+        : isSelected
+          ? chroma.contrast(color, "white") > 2
+            ? "white"
+            : "black"
+          : data.color,
+      cursor: isDisabled ? "not-allowed" : "default",
+
+      ":active": {
+        ...styles[":active"],
+        backgroundColor: !isDisabled
+          ? isSelected
+            ? data.color
+            : color.alpha(0.3).css()
+          : undefined,
+      },
+    };
+  },
+  multiValue: (styles, { data }) => {
+    const color = chroma(data.color);
+    return {
+      ...styles,
+      backgroundColor: color.alpha(0.1).css(),
+      borderRadius: "50px",
+    };
+  },
+  multiValueLabel: (styles, { data }) => ({
+    ...styles,
+    color: data.color,
+    borderRadius: "50px",
+  }),
+  multiValueRemove: (styles, { data }) => ({
+    ...styles,
+    color: data.color,
+    ":hover": {
+      backgroundColor: data.color,
+      color: "white",
+      borderRadius: "50px",
+    },
+  }),
+};
 
 export default function ArticleForm() {
+  const [startDate, setStartDate] = useState(null);
+  const [endDate, setEndDate] = useState(null);
+  const [selectedTags, setSelectedTags] = useState([]);
+  const [selectedFile, setSelectedFile] = useState(null);
+
+  //即時預覽照片
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+
+    if (file) {
+      // 使用 URL.createObjectURL 創建文件的 URL
+      const fileUrl = URL.createObjectURL(file);
+      setSelectedFile(fileUrl);
+    }
+  };
+  const handleRemoveFile = () => {
+    setSelectedFile(null);
+  };
+
+  //tag options
+  const options = [
+    { value: "intermediate", label: "中級山", color: "#92400e" },
+    { value: "high", label: "高山", color: "#ad864c" },
+    // Add more options as needed
+  ];
+
+  const handleChange = (selectedOptions) => {
+    setSelectedTags(selectedOptions);
+  };
+
   return (
     <form className="mx-6 flex flex-col justify-center items-center ">
       <div className="mt-6 mx-auto">
         <div className="space-y-12">
           <div className="border-b border-gray-900/10 pb-12">
-            <h2 className="text-base font-semibold leading-7 text-gray-900">
-              Profile
+            <h2 className="text-2xl font-semibold leading-7 text-gray-900">
+              新增文章
             </h2>
             <p className="mt-1 text-sm leading-6 text-gray-600">
-              This information will be displayed publicly so be careful what you
-              share.
+              快來分享讚讚的文章吧
             </p>
-
             <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
+              {/* 標題  */}
               <div className="sm:col-span-4">
                 <label
                   htmlFor="username"
-                  className="block text-sm font-medium leading-6 text-gray-900"
+                  className="block text-lg font-medium leading-6 text-gray-900"
                 >
-                  Username
+                  標題
                 </label>
                 <div className="mt-2">
-                  <div className="flex rounded-md shadow-sm ring-1 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md">
-                    <span className="flex select-none items-center pl-3 text-gray-500 sm:text-sm">
-                      workcation.com/
-                    </span>
+                  <div className="flex rounded-md shadow-sm ring-1 ring-inset ring-gray-300  sm:max-w-md">
                     <input
                       type="text"
-                      name="username"
-                      id="username"
-                      autoComplete="username"
-                      className="block flex-1 border-0 bg-transparent py-1.5 pl-1 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6"
-                      placeholder="janesmith"
+                      className="block px-3 py-2 flex-1  bg-transparent  text-gray-900   sm:text-sm sm:leading-6"
+                      placeholder=""
                     />
                   </div>
                 </div>
               </div>
-
+              {/* 摘要 */}
               <div className="col-span-full">
-                <label
-                  htmlFor="about"
-                  className="block text-sm font-medium leading-6 text-gray-900"
-                >
-                  About
+                <label className="block text-lg font-medium leading-6 text-gray-900">
+                  摘要
                 </label>
+                <p className=" text-sm leading-6 text-gray-600">大約300字</p>
                 <div className="mt-2">
                   <textarea
-                    id="about"
-                    name="about"
-                    rows={3}
-                    className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                    rows={4}
+                    className="block p-3 w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset  sm:text-sm sm:leading-6"
                     defaultValue={""}
                   />
                 </div>
-                <p className="mt-3 text-sm leading-6 text-gray-600">
-                  Write a few sentences about yourself.
-                </p>
               </div>
-
+              {/* 日期 */}
               <div className="col-span-full">
-                <label
-                  htmlFor="photo"
-                  className="block text-sm font-medium leading-6 text-gray-900"
-                >
-                  Photo
+                <label className="block text-lg mb-2 font-medium leading-6 text-gray-900">
+                  時間
                 </label>
-                <div className="mt-2 flex items-center gap-x-3">
-                  <FaCircleUser
-                    className="h-12 w-12 text-gray-300"
-                    aria-hidden="true"
-                  />
-                  <button
-                    type="button"
-                    className="rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
-                  >
-                    Change
-                  </button>
+                <div className="items-center flex">
+                  <div className="relative ">
+                    <div className="absolute inset-y-0 px-3 start-0 flex items-center  pointer-events-none">
+                      <FaCalendarAlt
+                        className="mx-auto h-4 w-4 z-10 text-gray-300"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <DatePicker
+                      selected={startDate}
+                      onChange={(date) => setStartDate(date)}
+                      selectsStart
+                      startDate={startDate}
+                      endDate={endDate}
+                      className="bg-gray-50 border px-8 border-gray-300  text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full py-2  "
+                      placeholderText="開始日期"
+                    />
+                  </div>
+                  <span className="mx-2 text-gray-500">to</span>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 px-3 start-0 flex items-center ps-3 pointer-events-none">
+                      <FaCalendarAlt
+                        className="mx-auto h-4 w-4 z-10 text-gray-300"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <DatePicker
+                      selected={endDate}
+                      onChange={(date) => setEndDate(date)}
+                      selectsEnd
+                      startDate={startDate}
+                      endDate={endDate}
+                      minDate={startDate}
+                      className="bg-gray-50 border px-8 border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full py-2"
+                      placeholderText="結束日期"
+                    />
+                  </div>
                 </div>
               </div>
-
+              {/* 標籤 */}
+              <div className="col-span-full">
+                <div className="sm:col-span-3">
+                  <label className="block mb-2 text-lg font-medium leading-6 text-gray-900">
+                    標籤
+                  </label>
+                  <Select
+                    id="tags"
+                    name="tags"
+                    isMulti
+                    placeholder="選擇標籤"
+                    options={options}
+                    value={selectedTags}
+                    onChange={handleChange}
+                    styles={customStyles}
+                  />
+                </div>
+              </div>
+              {/* 封面照片 */}
               <div className="col-span-full">
                 <label
                   htmlFor="cover-photo"
-                  className="block text-sm font-medium leading-6 text-gray-900"
+                  className="block text-lg font-medium leading-6 text-gray-900"
                 >
-                  Cover photo
+                  封面照片
                 </label>
+                <p className=" text-sm leading-6 text-gray-600">橫式更好喔</p>
                 <div className="mt-2 flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10">
                   <div className="text-center">
-                    <MdPhotoSizeSelectActual
-                      className="mx-auto h-12 w-12 text-gray-300"
-                      aria-hidden="true"
-                    />
-                    <div className="mt-4 flex text-sm leading-6 text-gray-600">
+                    {/* 顯示預覽 */}
+                    {selectedFile ? (
+                      <div>
+                        <img
+                          src={selectedFile}
+                          alt="Preview"
+                          className="ml-2 max-w-[683px] object-cover rounded-md"
+                        />
+                        {/* 移除照片的按鈕 */}
+                        <button
+                          type="button"
+                          onClick={handleRemoveFile}
+                          className="mt-2 inline-flex rounded-md items-center px-2 py-1 text-xs font-medium text-red-600 hover:text-red-800 focus:outline-none focus:ring-2 focus:ring-red-500"
+                        >
+                          <MdDelete className="w-4 h-4 mr-1" />
+                          移除照片
+                        </button>
+                      </div>
+                    ) : (
+                      <MdPhotoSizeSelectActual
+                        className="mx-auto h-12 w-12 text-gray-300"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <div className="mt-4 flex justify-center text-sm leading-6 text-gray-600">
                       <label
                         htmlFor="file-upload"
-                        className="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-600 focus-within:ring-offset-2 hover:text-indigo-500"
+                        className="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 focus-within:outline-none focus-within:ring-2  "
                       >
-                        <span>Upload a file</span>
+                        <span>上傳檔案</span>
                         <input
                           id="file-upload"
                           name="file-upload"
                           type="file"
                           className="sr-only"
+                          onChange={handleFileChange}
                         />
                       </label>
-                      <p className="pl-1">or drag and drop</p>
+                      <p className="pl-1">嗚呼呼呼</p>
                     </div>
                     <p className="text-xs leading-5 text-gray-600">
                       PNG, JPG, GIF up to 10MB
@@ -123,11 +270,10 @@ export default function ArticleForm() {
 
           <div className="border-b border-gray-900/10 pb-12">
             <h2 className="text-base font-semibold leading-7 text-gray-900">
-              Personal Information
+              文章內容
             </h2>
-            <p className="mt-1 text-sm leading-6 text-gray-600">
-              Use a permanent address where you can receive mail.
-            </p>
+            <p className="mt-1 text-sm leading-6 text-gray-600">寫愈多愈好</p>
+            <MarkdownEdit />
 
             <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
               <div className="sm:col-span-3">
@@ -143,7 +289,7 @@ export default function ArticleForm() {
                     name="first-name"
                     id="first-name"
                     autoComplete="given-name"
-                    className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                    className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset  sm:text-sm sm:leading-6"
                   />
                 </div>
               </div>
@@ -161,7 +307,7 @@ export default function ArticleForm() {
                     name="last-name"
                     id="last-name"
                     autoComplete="family-name"
-                    className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                    className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset  sm:text-sm sm:leading-6"
                   />
                 </div>
               </div>
@@ -179,7 +325,7 @@ export default function ArticleForm() {
                     name="email"
                     type="email"
                     autoComplete="email"
-                    className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                    className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset  sm:text-sm sm:leading-6"
                   />
                 </div>
               </div>
@@ -196,7 +342,7 @@ export default function ArticleForm() {
                     id="country"
                     name="country"
                     autoComplete="country-name"
-                    className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:max-w-xs sm:text-sm sm:leading-6"
+                    className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset sm:max-w-xs sm:text-sm sm:leading-6"
                   >
                     <option>United States</option>
                     <option>Canada</option>
@@ -218,7 +364,7 @@ export default function ArticleForm() {
                     name="street-address"
                     id="street-address"
                     autoComplete="street-address"
-                    className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                    className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset  sm:text-sm sm:leading-6"
                   />
                 </div>
               </div>
@@ -416,18 +562,25 @@ export default function ArticleForm() {
           </div>
         </div>
 
-        <div className="my-6 flex items-center justify-end gap-x-6">
+        <div className="my-6 flex items-center justify-end gap-x-3">
           <button
             type="button"
-            className="text-sm font-semibold leading-6 text-gray-900"
+            className="rounded-xl opacity-30 text-red-900 px-3 py-1.5 text-sm font-semibold ring-1 ring-red-800  shadow-sm hover:ring-1  focus-visible:outline-red-600"
           >
-            Cancel
+            捨棄
           </button>
           <button
-            type="submit"
-            className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            type="button"
+            className="rounded-xl w-20 text-gray-900 bg-white hover:bg-gray-100 border border-gray-200  px-3 py-1.5 text-sm font-semibold  shadow-sm  focus-visible:outline-gray-600"
           >
-            Save
+            草稿
+          </button>
+
+          <button
+            type="submit"
+            className=" rounded-xl w-20 bg-[#b04c1e] px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-amber-700  focus-visible:outline-amber-600"
+          >
+            發布
           </button>
         </div>
       </div>
