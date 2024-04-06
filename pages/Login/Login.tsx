@@ -5,7 +5,7 @@ import Image from "next/image";
 export default function Login() {
   return (
     <div>
-      <section className="h-[600px] flex items-center justify-center ">
+      <section className="h-[650px] flex items-center justify-center ">
         <div className="bg-gray-100 flex rounded-xl shadow-lg max-w-3xl ">
           <div className=" w-80 p-6 ">
             <h1 className="text-xl font-bold text-black">豬窩戶外工作室</h1>

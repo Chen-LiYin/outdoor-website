@@ -1,5 +1,4 @@
 import dynamic from "next/dynamic";
-import { useState } from "react";
 import MarkdownIt from "markdown-it";
 import "react-markdown-editor-lite/lib/index.css";
 
@@ -22,7 +21,7 @@ const mdParser = new MarkdownIt({
 });
 
 // 處理圖片上傳
-function onImageUpload(file) {
+function onImageUpload(file: Blob) {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (data) => {
@@ -33,8 +32,6 @@ function onImageUpload(file) {
 }
 
 export default function MyMarkdownEditor() {
-  const [markdown, setMarkdown] = useState("");
-
   return (
     <div>
       <MdEditor
@@ -43,7 +40,7 @@ export default function MyMarkdownEditor() {
         onImageUpload={onImageUpload}
         shortcuts="true"
         syncScrollMode="rightFollowLeft"
-        renderHTML={(text) => mdParser.render(text)}
+        renderHTML={(text: any) => mdParser.render(text)}
       />
     </div>
   );

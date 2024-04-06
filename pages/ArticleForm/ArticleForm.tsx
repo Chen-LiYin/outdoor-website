@@ -93,8 +93,12 @@ export default function ArticleForm() {
 
   //tag options
   const options = [
-    { value: "intermediate", label: "中級山", color: "#92400e" },
+    { value: "intermediate", label: "中級山", color: "#ad864c" },
     { value: "high", label: "高山", color: "#ad864c" },
+    { value: "knowledge", label: "知識", color: "#ad864c" },
+    { value: "outdoor", label: "戶外專題", color: "#ad864c" },
+    { value: "greek", label: "溯溪", color: "#ad864c" },
+    { value: "climb", label: "攀岩", color: "#ad864c" },
     // Add more options as needed
   ];
 

@@ -87,9 +87,10 @@ export default function Carousel({
   return (
     <div className="overflow-hidden relative">
       <div
-        className={`flex transition-transform rounded-lg ease-out duration-[0.8s] w-full ${isMobileView ? "h-[50vh]" : "h-[70vh]"}`}
+        className={`flex rounded-lg w-full ${isMobileView ? "h-[50vh]" : "h-[70vh]"}`}
         style={{
-          transform: `translateX(-${(currentSlide % slides.length) * 100}%)`,
+          transition: "opacity 0.5s ease-in-out",
+          transform: `translateX(-${currentSlide * 100}%)`,
         }}
       >
         {/* Display Article Content & image */}
