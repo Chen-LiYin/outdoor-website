@@ -20,6 +20,7 @@ This document is written by 陳俐吟 [@Chen-LiYin](https://github.com/Chen-LiYi
     - [Built With](#built-with)
     - [模組功能](#模組功能)
     - [安裝](#安裝)
+    - [執行網頁](#執行網頁)
 
 ### 參考網站
 
@@ -77,6 +78,7 @@ This document is written by 陳俐吟 [@Chen-LiYin](https://github.com/Chen-LiYi
    npm install
    ```
 3. 新增.env檔案
+
    ```sh
     REPLICATE_API_KEY=
     UPSTASH_REDIS_REST_URL=
@@ -85,4 +87,13 @@ This document is written by 陳俐吟 [@Chen-LiYin](https://github.com/Chen-LiYi
     CLIENT_CREDENTIALS_PATH=/path/to/client_credentials.json
     GOOGLE_CALENDAR_ID=your_calendar_id
    ```
+
    <p align="right"><a href="#readme-top">back to top</a></p>
+
+   ### 執行網頁
+
+   1. 要先切到當前的資料夾
+
+   ```sh
+   npm run dev
+   ```
