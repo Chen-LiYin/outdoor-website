@@ -153,7 +153,7 @@ export default function Nav() {
               </li>
               <li>
                 <a
-                  href="#"
+                  href="/VedioPage/VedioPage"
                   className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
                 >
                   山行頻道
