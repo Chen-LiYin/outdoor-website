@@ -6,7 +6,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import { FaCalendarAlt } from "react-icons/fa";
 import Select, { StylesConfig } from "react-select";
 import chroma from "chroma-js";
-import { ColourOption, colourOptions } from "../../data/color";
+import { ColourOption, colourOptions } from "../../public/data/color";
 
 //tag options 客製樣式
 const customStyles: StylesConfig<ColourOption, true> = {

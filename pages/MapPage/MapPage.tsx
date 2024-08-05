@@ -7,7 +7,7 @@ const Map = dynamic(() => import("../../components/MapPage/Map"), {
   ssr: false,
 });
 export default function MapPage() {
-  const [selectedRoute, setSelectedRoute] = useState();
+  const [selectedRoute, setSelectedRoute] = useState(`/data/route.gpx`);
   const routes = ["高領古道", "戒茂司上嘉明湖", "翠峰湖"];
 
   const [isSidebarVisible, setIsSidebarVisible] = useState(true);
