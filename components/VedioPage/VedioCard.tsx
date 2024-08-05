@@ -20,7 +20,6 @@ export default function YoutubeEmbed({ url, title }) {
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         ></iframe>
       </div>
-      <div className="   pt-4 flex-col  mt-6"></div>{" "}
     </div>
   );
 }

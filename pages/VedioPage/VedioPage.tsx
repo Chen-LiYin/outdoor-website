@@ -1,6 +1,25 @@
 import React from "react";
 import VedioCard from "../../components/VedioPage/VedioCard";
 
+const videosData = [
+  {
+    url: "https://www.youtube.com/embed/GTBu66TTJ7Y?si=TzB3FJo8DxaOObJx&amp;start=1",
+    title: "石山秀湖上卑南主",
+  },
+  {
+    url: "https://www.youtube.com/embed/tVDaUf_eqdc?si=6rnIw5pix0uf1XCz",
+    title: "饅頭山",
+  },
+  {
+    url: "https://www.youtube.com/embed/OPZFHNYuzS4?si=oySZIBqnKE3Tynlx",
+    title: "白雞三山",
+  },
+  {
+    url: "https://www.youtube.com/embed/GTBu66TTJ7Y?si=TzB3FJo8DxaOObJx&amp;start=1",
+    title: "石山秀湖上卑南主",
+  },
+];
+
 export default function VedioPage() {
   return (
     <div className="flex items-center justify-center">
@@ -12,31 +31,9 @@ export default function VedioPage() {
         </div>
 
         <div className="grid md:grid-cols-2 gap-2 grid-cols-1">
-          <VedioCard
-            url={
-              "https://www.youtube.com/embed/GTBu66TTJ7Y?si=TzB3FJo8DxaOObJx&amp;start=1"
-            }
-            title={"石山秀湖上卑南主"}
-          />
-          <VedioCard
-            url={
-              "https://www.youtube.com/embed/tVDaUf_eqdc?si=6rnIw5pix0uf1XCz"
-            }
-            title={"饅頭山"}
-          />
-
-          <VedioCard
-            url={
-              "https://www.youtube.com/embed/OPZFHNYuzS4?si=oySZIBqnKE3Tynlx"
-            }
-            title={"白雞三山"}
-          />
-          <VedioCard
-            url={
-              "https://www.youtube.com/embed/GTBu66TTJ7Y?si=TzB3FJo8DxaOObJx&amp;start=1"
-            }
-            title={"石山秀湖上卑南主"}
-          />
+          {videosData.map((video, index) => (
+            <VedioCard key={index} url={video.url} title={video.title} />
+          ))}
         </div>
       </div>
     </div>

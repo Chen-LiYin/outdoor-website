@@ -1,0 +1,545 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v2" creator="GTs - https://greentracks.app/" version="1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/0 http://www.topografix.com/GPX/1/0/gpx.xsd">
+
+<metadata>
+  <name>2024-07-11_15-12-40.gpx</name>
+  <link href="https://greentracks.app/">
+    <text>GTs(Green Tracks)</text>
+  </link>
+  <time>2024-07-11T07:12:40Z</time>
+</metadata>
+
+  <wpt lat="24.748867" lon="121.14945">
+    <ele>359.0</ele>
+    <time>2024-07-11T07:30:12Z</time>
+    <name>柃木</name>
+    <cmt>2024-07-11 15:30:12</cmt>
+    <desc>小葉子</desc>
+    <sym>Information</sym>
+  </wpt>
+
+  <wpt lat="24.748869" lon="121.14947">
+    <ele>359.0</ele>
+    <time>2024-07-11T07:31:24Z</time>
+    <name>久節</name>
+    <cmt>2024-07-11 15:31:24</cmt>
+    <desc>大葉子 有一節</desc>
+    <sym>Information</sym>
+  </wpt>
+
+  <wpt lat="24.74881" lon="121.14948">
+    <ele>357.0</ele>
+    <time>2024-07-11T07:33:04Z</time>
+    <name>白匏子</name>
+    <cmt>2024-07-11 15:33:04</cmt>
+    <desc>葉子很像桃子</desc>
+    <sym>Information</sym>
+  </wpt>
+
+  <wpt lat="24.748812" lon="121.14949">
+    <ele>357.0</ele>
+    <time>2024-07-11T07:37:07Z</time>
+    <name>台灣桂花</name>
+    <cmt>2024-07-11 15:37:07</cmt>
+    <desc></desc>
+    <sym>Information</sym>
+  </wpt>
+
+  <wpt lat="24.748724" lon="121.14953">
+    <ele>355.0</ele>
+    <time>2024-07-11T07:38:51Z</time>
+    <name>怪怪樹</name>
+    <cmt>2024-07-11 15:38:51</cmt>
+    <desc></desc>
+    <sym>Information</sym>
+  </wpt>
+
+  <wpt lat="24.748713" lon="121.14957">
+    <ele>354.0</ele>
+    <time>2024-07-11T07:44:07Z</time>
+    <name>烏毛蕨</name>
+    <cmt>2024-07-11 15:44:07</cmt>
+    <desc>漸層</desc>
+    <sym>Information</sym>
+  </wpt>
+
+  <wpt lat="24.748457" lon="121.14977">
+    <ele>346.0</ele>
+    <time>2024-07-11T07:49:27Z</time>
+    <name>江某</name>
+    <cmt>2024-07-11 15:49:27</cmt>
+    <desc></desc>
+    <sym>Information</sym>
+  </wpt>
+
+  <wpt lat="24.74842" lon="121.14978">
+    <ele>345.0</ele>
+    <time>2024-07-11T07:51:21Z</time>
+    <name>三叉虎</name>
+    <cmt>2024-07-11 15:51:21</cmt>
+    <desc></desc>
+    <sym>Information</sym>
+  </wpt>
+
+  <wpt lat="24.748285" lon="121.14986">
+    <ele>342.0</ele>
+    <time>2024-07-11T07:53:15Z</time>
+    <name>芸香科</name>
+    <cmt>2024-07-11 15:53:15</cmt>
+    <desc>柑橘類 葉子香香的</desc>
+    <sym>Information</sym>
+  </wpt>
+
+  <wpt lat="24.74826" lon="121.14987">
+    <ele>341.0</ele>
+    <time>2024-07-11T07:55:27Z</time>
+    <name>香香鄒文樹</name>
+    <cmt>2024-07-11 15:55:27</cmt>
+    <desc></desc>
+    <sym>Information</sym>
+  </wpt>
+
+  <wpt lat="24.748129" lon="121.150024">
+    <ele>342.0</ele>
+    <time>2024-07-11T07:59:11Z</time>
+    <name>青綱栗</name>
+    <cmt>2024-07-11 15:59:11</cmt>
+    <desc>黑熊吃的 果實裡面有肉</desc>
+    <sym>Information</sym>
+  </wpt>
+
+  <wpt lat="24.74807" lon="121.15012">
+    <ele>342.0</ele>
+    <time>2024-07-11T08:01:57Z</time>
+    <name>相思樹</name>
+    <cmt>2024-07-11 16:01:57</cmt>
+    <desc>葉子小小 但說他不是葉子 活100歲 有菌</desc>
+    <sym>Information</sym>
+  </wpt>
+
+  <wpt lat="24.747978" lon="121.15031">
+    <ele>341.0</ele>
+    <time>2024-07-11T08:04:00Z</time>
+    <name>樟樹</name>
+    <cmt>2024-07-11 16:04:00</cmt>
+    <desc></desc>
+    <sym>Information</sym>
+  </wpt>
+
+  <wpt lat="24.746962" lon="121.15063">
+    <ele>333.0</ele>
+    <time>2024-07-11T08:11:59Z</time>
+    <name>雀榕</name>
+    <cmt>2024-07-11 16:11:59</cmt>
+    <desc>幹生花</desc>
+    <sym>Information</sym>
+  </wpt>
+
+  <wpt lat="24.74683" lon="121.15085">
+    <ele>330.0</ele>
+    <time>2024-07-11T08:15:39Z</time>
+    <name>山棕</name>
+    <cmt>2024-07-11 16:15:39</cmt>
+    <desc>台灣原生棕梠</desc>
+    <sym>Information</sym>
+  </wpt>
+
+  <wpt lat="24.746658" lon="121.1509">
+    <ele>328.0</ele>
+    <time>2024-07-11T08:18:54Z</time>
+    <name>九芎</name>
+    <cmt>2024-07-11 16:18:54</cmt>
+    <desc>適合做碳 會脫皮 光滑</desc>
+    <sym>Information</sym>
+  </wpt>
+
+  <trk>
+    <name>2024-07-11_15-12-40</name>
+    <trkseg>
+      <trkpt lat="24.749256" lon="121.148964">
+        <ele>338.0</ele>
+        <time>2024-07-11T07:12:43Z</time>
+      </trkpt>
+      <trkpt lat="24.74921" lon="121.14894">
+        <ele>339.0</ele>
+        <time>2024-07-11T07:13:38Z</time>
+      </trkpt>
+      <trkpt lat="24.749163" lon="121.148926">
+        <ele>340.0</ele>
+        <time>2024-07-11T07:14:23Z</time>
+      </trkpt>
+      <trkpt lat="24.749126" lon="121.148964">
+        <ele>342.0</ele>
+        <time>2024-07-11T07:15:23Z</time>
+      </trkpt>
+      <trkpt lat="24.749086" lon="121.149">
+        <ele>344.0</ele>
+        <time>2024-07-11T07:16:55Z</time>
+      </trkpt>
+      <trkpt lat="24.749071" lon="121.149055">
+        <ele>346.0</ele>
+        <time>2024-07-11T07:17:24Z</time>
+      </trkpt>
+      <trkpt lat="24.749063" lon="121.1491">
+        <ele>348.0</ele>
+        <time>2024-07-11T07:18:04Z</time>
+      </trkpt>
+      <trkpt lat="24.749033" lon="121.14914">
+        <ele>350.0</ele>
+        <time>2024-07-11T07:18:44Z</time>
+      </trkpt>
+      <trkpt lat="24.749014" lon="121.1492">
+        <ele>352.0</ele>
+        <time>2024-07-11T07:19:14Z</time>
+      </trkpt>
+      <trkpt lat="24.748995" lon="121.149254">
+        <ele>353.0</ele>
+        <time>2024-07-11T07:19:49Z</time>
+      </trkpt>
+      <trkpt lat="24.74899" lon="121.149315">
+        <ele>355.0</ele>
+        <time>2024-07-11T07:20:34Z</time>
+      </trkpt>
+      <trkpt lat="24.748972" lon="121.149376">
+        <ele>357.0</ele>
+        <time>2024-07-11T07:21:24Z</time>
+      </trkpt>
+      <trkpt lat="24.748938" lon="121.149414">
+        <ele>358.0</ele>
+        <time>2024-07-11T07:22:29Z</time>
+      </trkpt>
+      <trkpt lat="24.748886" lon="121.14944">
+        <ele>360.0</ele>
+        <time>2024-07-11T07:25:19Z</time>
+      </trkpt>
+      <trkpt lat="24.748878" lon="121.14946">
+        <ele>359.0</ele>
+        <time>2024-07-11T07:27:33Z</time>
+      </trkpt>
+      <trkpt lat="24.748865" lon="121.149506">
+        <ele>358.0</ele>
+        <time>2024-07-11T07:28:43Z</time>
+      </trkpt>
+      <trkpt lat="24.748793" lon="121.149475">
+        <ele>357.0</ele>
+        <time>2024-07-11T07:28:58Z</time>
+      </trkpt>
+      <trkpt lat="24.748886" lon="121.149414">
+        <ele>359.0</ele>
+        <time>2024-07-11T07:29:03Z</time>
+      </trkpt>
+      <trkpt lat="24.74884" lon="121.14946">
+        <ele>359.0</ele>
+        <time>2024-07-11T07:29:13Z</time>
+      </trkpt>
+      <trkpt lat="24.748806" lon="121.1495">
+        <ele>357.0</ele>
+        <time>2024-07-11T07:33:41Z</time>
+      </trkpt>
+      <trkpt lat="24.748756" lon="121.14951">
+        <ele>356.0</ele>
+        <time>2024-07-11T07:36:48Z</time>
+      </trkpt>
+      <trkpt lat="24.748724" lon="121.14955">
+        <ele>355.0</ele>
+        <time>2024-07-11T07:38:58Z</time>
+      </trkpt>
+      <trkpt lat="24.74869" lon="121.14959">
+        <ele>353.0</ele>
+        <time>2024-07-11T07:42:08Z</time>
+      </trkpt>
+      <trkpt lat="24.748669" lon="121.14964">
+        <ele>352.0</ele>
+        <time>2024-07-11T07:43:38Z</time>
+      </trkpt>
+      <trkpt lat="24.748625" lon="121.149666">
+        <ele>352.0</ele>
+        <time>2024-07-11T07:44:33Z</time>
+      </trkpt>
+      <trkpt lat="24.748564" lon="121.149704">
+        <ele>350.0</ele>
+        <time>2024-07-11T07:44:48Z</time>
+      </trkpt>
+      <trkpt lat="24.748528" lon="121.14974">
+        <ele>348.0</ele>
+        <time>2024-07-11T07:45:23Z</time>
+      </trkpt>
+      <trkpt lat="24.748457" lon="121.14977">
+        <ele>346.0</ele>
+        <time>2024-07-11T07:49:20Z</time>
+      </trkpt>
+      <trkpt lat="24.748413" lon="121.149796">
+        <ele>344.0</ele>
+        <time>2024-07-11T07:50:20Z</time>
+      </trkpt>
+      <trkpt lat="24.748365" lon="121.14982">
+        <ele>343.0</ele>
+        <time>2024-07-11T07:51:30Z</time>
+      </trkpt>
+      <trkpt lat="24.74832" lon="121.149826">
+        <ele>343.0</ele>
+        <time>2024-07-11T07:52:35Z</time>
+      </trkpt>
+      <trkpt lat="24.748281" lon="121.14986">
+        <ele>342.0</ele>
+        <time>2024-07-11T07:53:30Z</time>
+      </trkpt>
+      <trkpt lat="24.748238" lon="121.14989">
+        <ele>341.0</ele>
+        <time>2024-07-11T07:56:05Z</time>
+      </trkpt>
+      <trkpt lat="24.748175" lon="121.149956">
+        <ele>341.0</ele>
+        <time>2024-07-11T07:56:45Z</time>
+      </trkpt>
+      <trkpt lat="24.748133" lon="121.149994">
+        <ele>342.0</ele>
+        <time>2024-07-11T07:56:55Z</time>
+      </trkpt>
+      <trkpt lat="24.74809" lon="121.15009">
+        <ele>342.0</ele>
+        <time>2024-07-11T07:57:05Z</time>
+      </trkpt>
+      <trkpt lat="24.748129" lon="121.15005">
+        <ele>341.0</ele>
+        <time>2024-07-11T07:57:20Z</time>
+      </trkpt>
+      <trkpt lat="24.748165" lon="121.15001">
+        <ele>342.0</ele>
+        <time>2024-07-11T07:57:40Z</time>
+      </trkpt>
+      <trkpt lat="24.74812" lon="121.14999">
+        <ele>342.0</ele>
+        <time>2024-07-11T07:58:10Z</time>
+      </trkpt>
+      <trkpt lat="24.748154" lon="121.15004">
+        <ele>341.0</ele>
+        <time>2024-07-11T07:58:50Z</time>
+      </trkpt>
+      <trkpt lat="24.748106" lon="121.15005">
+        <ele>342.0</ele>
+        <time>2024-07-11T08:00:05Z</time>
+      </trkpt>
+      <trkpt lat="24.74807" lon="121.15008">
+        <ele>342.0</ele>
+        <time>2024-07-11T08:00:15Z</time>
+      </trkpt>
+      <trkpt lat="24.748037" lon="121.15012">
+        <ele>342.0</ele>
+        <time>2024-07-11T08:00:23Z</time>
+      </trkpt>
+      <trkpt lat="24.74807" lon="121.150085">
+        <ele>342.0</ele>
+        <time>2024-07-11T08:00:44Z</time>
+      </trkpt>
+      <trkpt lat="24.74805" lon="121.15015">
+        <ele>342.0</ele>
+        <time>2024-07-11T08:00:58Z</time>
+      </trkpt>
+      <trkpt lat="24.748129" lon="121.15012">
+        <ele>341.0</ele>
+        <time>2024-07-11T08:01:30Z</time>
+      </trkpt>
+      <trkpt lat="24.74804" lon="121.1502">
+        <ele>342.0</ele>
+        <time>2024-07-11T08:01:45Z</time>
+      </trkpt>
+      <trkpt lat="24.748117" lon="121.15038">
+        <ele>340.0</ele>
+        <time>2024-07-11T08:01:55Z</time>
+      </trkpt>
+      <trkpt lat="24.74803" lon="121.15017">
+        <ele>341.0</ele>
+        <time>2024-07-11T08:02:10Z</time>
+      </trkpt>
+      <trkpt lat="24.747986" lon="121.1502">
+        <ele>341.0</ele>
+        <time>2024-07-11T08:03:05Z</time>
+      </trkpt>
+      <trkpt lat="24.747944" lon="121.15023">
+        <ele>340.0</ele>
+        <time>2024-07-11T08:03:33Z</time>
+      </trkpt>
+      <trkpt lat="24.747978" lon="121.15031">
+        <ele>341.0</ele>
+        <time>2024-07-11T08:04:00Z</time>
+      </trkpt>
+      <trkpt lat="24.747934" lon="121.15028">
+        <ele>341.0</ele>
+        <time>2024-07-11T08:04:19Z</time>
+      </trkpt>
+      <trkpt lat="24.747707" lon="121.15038">
+        <ele>337.0</ele>
+        <time>2024-07-11T08:05:05Z</time>
+      </trkpt>
+      <trkpt lat="24.747648" lon="121.15041">
+        <ele>335.0</ele>
+        <time>2024-07-11T08:05:49Z</time>
+      </trkpt>
+      <trkpt lat="24.747698" lon="121.15039">
+        <ele>336.0</ele>
+        <time>2024-07-11T08:05:58Z</time>
+      </trkpt>
+      <trkpt lat="24.747644" lon="121.15038">
+        <ele>335.0</ele>
+        <time>2024-07-11T08:06:10Z</time>
+      </trkpt>
+      <trkpt lat="24.747587" lon="121.150406">
+        <ele>334.0</ele>
+        <time>2024-07-11T08:06:20Z</time>
+      </trkpt>
+      <trkpt lat="24.74754" lon="121.15045">
+        <ele>333.0</ele>
+        <time>2024-07-11T08:06:28Z</time>
+      </trkpt>
+      <trkpt lat="24.747562" lon="121.1504">
+        <ele>334.0</ele>
+        <time>2024-07-11T08:06:43Z</time>
+      </trkpt>
+      <trkpt lat="24.747477" lon="121.15043">
+        <ele>332.0</ele>
+        <time>2024-07-11T08:07:18Z</time>
+      </trkpt>
+      <trkpt lat="24.747368" lon="121.150444">
+        <ele>332.0</ele>
+        <time>2024-07-11T08:07:58Z</time>
+      </trkpt>
+      <trkpt lat="24.747307" lon="121.15044">
+        <ele>332.0</ele>
+        <time>2024-07-11T08:08:04Z</time>
+      </trkpt>
+      <trkpt lat="24.74738" lon="121.150444">
+        <ele>332.0</ele>
+        <time>2024-07-11T08:08:18Z</time>
+      </trkpt>
+      <trkpt lat="24.747334" lon="121.15046">
+        <ele>332.0</ele>
+        <time>2024-07-11T08:09:28Z</time>
+      </trkpt>
+      <trkpt lat="24.747288" lon="121.1505">
+        <ele>332.0</ele>
+        <time>2024-07-11T08:09:39Z</time>
+      </trkpt>
+      <trkpt lat="24.747263" lon="121.15042">
+        <ele>331.0</ele>
+        <time>2024-07-11T08:10:00Z</time>
+      </trkpt>
+      <trkpt lat="24.747234" lon="121.15047">
+        <ele>332.0</ele>
+        <time>2024-07-11T08:10:16Z</time>
+      </trkpt>
+      <trkpt lat="24.747166" lon="121.1505">
+        <ele>332.0</ele>
+        <time>2024-07-11T08:10:24Z</time>
+      </trkpt>
+      <trkpt lat="24.747091" lon="121.1505">
+        <ele>332.0</ele>
+        <time>2024-07-11T08:10:35Z</time>
+      </trkpt>
+      <trkpt lat="24.747135" lon="121.150475">
+        <ele>332.0</ele>
+        <time>2024-07-11T08:10:43Z</time>
+      </trkpt>
+      <trkpt lat="24.746988" lon="121.15023">
+        <ele>324.0</ele>
+        <time>2024-07-11T08:11:32Z</time>
+      </trkpt>
+      <trkpt lat="24.746891" lon="121.150566">
+        <ele>332.0</ele>
+        <time>2024-07-11T08:11:40Z</time>
+      </trkpt>
+      <trkpt lat="24.746944" lon="121.15062">
+        <ele>333.0</ele>
+        <time>2024-07-11T08:11:49Z</time>
+      </trkpt>
+      <trkpt lat="24.747017" lon="121.15061">
+        <ele>333.0</ele>
+        <time>2024-07-11T08:12:25Z</time>
+      </trkpt>
+      <trkpt lat="24.747076" lon="121.15059">
+        <ele>333.0</ele>
+        <time>2024-07-11T08:12:35Z</time>
+      </trkpt>
+      <trkpt lat="24.747028" lon="121.150635">
+        <ele>332.0</ele>
+        <time>2024-07-11T08:13:43Z</time>
+      </trkpt>
+      <trkpt lat="24.746973" lon="121.15068">
+        <ele>332.0</ele>
+        <time>2024-07-11T08:14:10Z</time>
+      </trkpt>
+      <trkpt lat="24.7469" lon="121.150764">
+        <ele>331.0</ele>
+        <time>2024-07-11T08:14:30Z</time>
+      </trkpt>
+      <trkpt lat="24.746815" lon="121.150826">
+        <ele>331.0</ele>
+        <time>2024-07-11T08:14:50Z</time>
+      </trkpt>
+      <trkpt lat="24.746807" lon="121.15088">
+        <ele>329.0</ele>
+        <time>2024-07-11T08:16:50Z</time>
+      </trkpt>
+      <trkpt lat="24.746752" lon="121.1509">
+        <ele>328.0</ele>
+        <time>2024-07-11T08:17:00Z</time>
+      </trkpt>
+      <trkpt lat="24.74667" lon="121.15091">
+        <ele>329.0</ele>
+        <time>2024-07-11T08:17:10Z</time>
+      </trkpt>
+      <trkpt lat="24.74662" lon="121.150925">
+        <ele>327.0</ele>
+        <time>2024-07-11T08:18:05Z</time>
+      </trkpt>
+      <trkpt lat="24.746574" lon="121.15092">
+        <ele>326.0</ele>
+        <time>2024-07-11T08:18:15Z</time>
+      </trkpt>
+      <trkpt lat="24.746685" lon="121.150856">
+        <ele>330.0</ele>
+        <time>2024-07-11T08:18:34Z</time>
+      </trkpt>
+      <trkpt lat="24.74674" lon="121.15082">
+        <ele>331.0</ele>
+        <time>2024-07-11T08:18:45Z</time>
+      </trkpt>
+      <trkpt lat="24.746655" lon="121.15091">
+        <ele>328.0</ele>
+        <time>2024-07-11T08:18:58Z</time>
+      </trkpt>
+      <trkpt lat="24.7466" lon="121.150894">
+        <ele>327.0</ele>
+        <time>2024-07-11T08:20:03Z</time>
+      </trkpt>
+      <trkpt lat="24.746508" lon="121.15091">
+        <ele>324.0</ele>
+        <time>2024-07-11T08:20:43Z</time>
+      </trkpt>
+      <trkpt lat="24.74646" lon="121.15091">
+        <ele>323.0</ele>
+        <time>2024-07-11T08:20:50Z</time>
+      </trkpt>
+      <trkpt lat="24.74647" lon="121.15096">
+        <ele>322.0</ele>
+        <time>2024-07-11T08:21:18Z</time>
+      </trkpt>
+      <trkpt lat="24.746374" lon="121.151">
+        <ele>318.0</ele>
+        <time>2024-07-11T08:21:38Z</time>
+      </trkpt>
+      <trkpt lat="24.74633" lon="121.151024">
+        <ele>317.0</ele>
+        <time>2024-07-11T08:21:55Z</time>
+      </trkpt>
+      <trkpt lat="24.746235" lon="121.15104">
+        <ele>315.0</ele>
+        <time>2024-07-11T08:22:03Z</time>
+      </trkpt>
+      <trkpt lat="24.746187" lon="121.15105">
+        <ele>313.0</ele>
+        <time>2024-07-11T08:22:29Z</time>
+      </trkpt>
+    </trkseg>
+  </trk>
+</gpx>

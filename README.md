@@ -86,9 +86,10 @@ This document is written by 陳俐吟 [@Chen-LiYin](https://github.com/Chen-LiYi
     NEXT_PUBLIC_UPLOAD_API_KEY=
     CLIENT_CREDENTIALS_PATH=/path/to/client_credentials.json
     GOOGLE_CALENDAR_ID=your_calendar_id
+   NEXT_PUBLIC_MAPBOX_API_KEY=your_Thunderforest_api
    ```
 
-   <p align="right"><a href="#readme-top">back to top</a></p>
+      <p align="right"><a href="#readme-top">back to top</a></p>
 
    ### 執行網頁
 

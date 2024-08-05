@@ -85,7 +85,8 @@ export default function Nav() {
                   onClick={toggleDropdown}
                   className="py-2 px-3 flex items-center justify-between w-full text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:hover:text-[#885f58] md:p-0 md:w-auto"
                 >
-                  山行日誌
+                  <a href="/RecordPage/RecordPage">山行日誌</a>
+
                   <svg
                     className="w-2.5 h-2.5 ms-2.5 m-1"
                     aria-hidden="true"
@@ -145,7 +146,7 @@ export default function Nav() {
               </li>
               <li>
                 <a
-                  href="#"
+                  href="/MapPage/MapPage"
                   className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
                 >
                   山行地圖
@@ -161,7 +162,7 @@ export default function Nav() {
               </li>
               <li>
                 <a
-                  href="#"
+                  href="/PhotoPage/PhotoPage"
                   className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
                 >
                   山行相簿
@@ -169,7 +170,7 @@ export default function Nav() {
               </li>
               <li>
                 <a
-                  href="#"
+                  href="/DiaryPage/DiaryPage"
                   className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
                 >
                   日常隨筆
@@ -177,7 +178,7 @@ export default function Nav() {
               </li>{" "}
               <li>
                 <a
-                  href="#"
+                  href="/QAPage/QAPage"
                   className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
                 >
                   Q&A

@@ -87,7 +87,7 @@ export default function Carousel({
   return (
     <div className="overflow-hidden relative">
       <div
-        className={`flex rounded-lg w-full ${isMobileView ? "h-[50vh]" : "h-[70vh]"}`}
+        className={`flex rounded-lg w-full ${isMobileView ? "h-[40vh]" : ""}`}
         style={{
           transition: "opacity 0.5s ease-in-out",
           transform: `translateX(-${currentSlide * 100}%)`,
@@ -101,8 +101,10 @@ export default function Carousel({
           >
             <Image
               src={e.image}
-              className={`rounded-lg ${isMobileView ? "h-[560px] w-[800px]" : " "} lg:h-[750px] lg:w-[1600px] md:w-[1400px] md:h-[700px] w-full object-cover object-center`}
-              width={1200}
+              className={`rounded-lg ${
+                isMobileView ? "h-[400px] " : "lg:h-[700px] md:h-[700px] "
+              } w-full object-cover object-center`}
+              width={1030}
               height={900}
               alt={`Slide ${index}`}
             />
