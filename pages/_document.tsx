@@ -27,6 +27,11 @@ class MyDocument extends Document {
             href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&display=swap"
             rel="stylesheet"
           ></link>
+          {/* <!-- 在你的 public/index.html 或 src/App.js 中添加 --> */}
+          <script
+            src="https://cdn.jsdelivr.net/npm/publicalbum@latest/embed-ui.min.js"
+            async
+          ></script>
         </Head>
         <body className=" text-black">
           <Main />

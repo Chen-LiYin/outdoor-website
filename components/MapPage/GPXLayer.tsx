@@ -36,7 +36,7 @@ const GPXLayer = ({ selectedRoute }) => {
         Array.from(waypoints).forEach((wpt) => {
           const lat = parseFloat(wpt.getAttribute("lat") || "0");
           const lon = parseFloat(wpt.getAttribute("lon") || "0");
-          const time = wpt.getElementsByTagName("time")[0]?.textContent;
+          const time = wpt.getElementsByTagName("cmt")[0]?.textContent;
           const name = wpt.getElementsByTagName("name")[0]?.textContent;
           const desc = wpt.getElementsByTagName("desc")[0]?.textContent;
 

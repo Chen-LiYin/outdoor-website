@@ -41,6 +41,24 @@ export default function MyMap({ selectedRoute }) {
               maxZoom={22}
             />
           </BaseLayer>
+          <BaseLayer name="2003-臺灣經建3版地形圖">
+            <TileLayer
+              attribution='&copy; <a href="https://gis.sinica.edu.tw/">中央研究院</a>'
+              url="https://gis.sinica.edu.tw/tileserver/file-exists.php?img=TM50K_2003-png-{z}-{x}-{y}"
+            />
+          </BaseLayer>
+          <BaseLayer name="1924-日治五萬分一地形圖">
+            <TileLayer
+              attribution='&copy; <a href="https://gis.sinica.edu.tw/">中央研究院</a>'
+              url="https://gis.sinica.edu.tw/tileserver/file-exists.php?img=JM50K_1924-jpg-{z}-{x}-{y}"
+            />
+          </BaseLayer>
+          <BaseLayer name="1916-日治蕃地地形圖">
+            <TileLayer
+              attribution='&copy; <a href="https://gis.sinica.edu.tw/">中央研究院</a>'
+              url="https://gis.sinica.edu.tw/tileserver/file-exists.php?img=JM50K_1916-jpg-{z}-{x}-{y}"
+            />
+          </BaseLayer>
         </LayersControl>
         <TileLayer
           attribution='&copy; <a href="http://www.thunderforest.com/">Thunderforest</a>, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
