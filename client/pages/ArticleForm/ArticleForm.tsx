@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import MarkdownEdit from "../../components/ArticleForm/MarkdownEdit";
 import DatePicker from "react-datepicker";
 import { MdPhotoSizeSelectActual, MdDelete } from "react-icons/md";
+import { FaMapLocationDot } from "react-icons/fa6";
 import "react-datepicker/dist/react-datepicker.css";
 import { FaCalendarAlt } from "react-icons/fa";
 import Select, { StylesConfig } from "react-select";
@@ -75,20 +76,37 @@ export default function ArticleForm() {
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
   const [selectedTags, setSelectedTags] = useState([]);
-  const [selectedFile, setSelectedFile] = useState(null);
+  const [selectedPhotoFile, setSelectedPhotoFile] = useState(null);
+  const [markdownContent, setMarkdownContent] = useState("");
+  const [title, setTitle] = useState("");
+  const [summary, setSummary] = useState("");
+  const [selectedGpxFile, setSelectedGpxFile] = useState(null);
 
   //即時預覽照片
-  const handleFileChange = (event) => {
-    const file = event.target.files[0];
+  const handlePhotoFileChange = (event) => {
+    const Photofile = event.target.files[0];
 
-    if (file) {
+    if (Photofile) {
       // 使用 URL.createObjectURL 創建文件的 URL
-      const fileUrl = URL.createObjectURL(file);
-      setSelectedFile(fileUrl);
+      const PhotofileUrl = URL.createObjectURL(Photofile);
+      setSelectedPhotoFile(PhotofileUrl);
     }
   };
-  const handleRemoveFile = () => {
-    setSelectedFile(null);
+  const handleRemovePhotoFile = () => {
+    setSelectedPhotoFile(null);
+  };
+
+  //管理gpxfile url
+  const handleGpxFileChange = (event) => {
+    const gpxFile = event.target.files[0];
+
+    if (gpxFile) {
+      const gpxFileUrl = URL.createObjectURL(gpxFile);
+      setSelectedGpxFile(gpxFile.name);
+    }
+  };
+  const handleRemoveGpxFile = () => {
+    setSelectedGpxFile(null);
   };
 
   //tag options
@@ -104,8 +122,13 @@ export default function ArticleForm() {
     // Add more options as needed
   ];
 
-  const handleChange = (selectedOptions) => {
+  //捕獲tag的變化
+  const handleTagChange = (selectedOptions) => {
     setSelectedTags(selectedOptions);
+  };
+  //捕獲內文內容
+  const handleMarkdownChange = (content) => {
+    setMarkdownContent(content); // 更新狀態
   };
 
   return (
@@ -132,6 +155,8 @@ export default function ArticleForm() {
                   <div className="flex rounded-md shadow-sm ring-1 ring-inset ring-gray-300  sm:max-w-md">
                     <input
                       type="text"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
                       className="block px-3 py-2 flex-1  bg-transparent  text-gray-900   sm:text-sm sm:leading-6"
                       placeholder=""
                     />
@@ -147,6 +172,8 @@ export default function ArticleForm() {
                 <div className="mt-2">
                   <textarea
                     rows={4}
+                    value={summary}
+                    onChange={(e) => setSummary(e.target.value)}
                     className="block p-3 w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset  sm:text-sm sm:leading-6"
                     defaultValue={""}
                   />
@@ -209,7 +236,7 @@ export default function ArticleForm() {
                     placeholder="選擇標籤"
                     options={options}
                     value={selectedTags}
-                    onChange={handleChange}
+                    onChange={handleTagChange}
                     styles={customStyles}
                   />
                 </div>
@@ -226,17 +253,17 @@ export default function ArticleForm() {
                 <div className="mt-2 flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10">
                   <div className="text-center">
                     {/* 顯示預覽 */}
-                    {selectedFile ? (
+                    {selectedPhotoFile ? (
                       <div>
                         <img
-                          src={selectedFile}
+                          src={selectedPhotoFile}
                           alt="Preview"
                           className="ml-2 max-w-[683px] object-cover rounded-md"
                         />
                         {/* 移除照片的按鈕 */}
                         <button
                           type="button"
-                          onClick={handleRemoveFile}
+                          onClick={handleRemovePhotoFile}
                           className="mt-2 inline-flex rounded-md items-center px-2 py-1 text-xs font-medium text-red-600 hover:text-red-800 focus:outline-none focus:ring-2 focus:ring-red-500"
                         >
                           <MdDelete className="w-4 h-4 mr-1" />
@@ -251,22 +278,75 @@ export default function ArticleForm() {
                     )}
                     <div className="mt-4 flex justify-center text-sm leading-6 text-gray-600">
                       <label
-                        htmlFor="file-upload"
+                        htmlFor="photo-upload"
                         className="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 focus-within:outline-none focus-within:ring-2  "
                       >
                         <span>上傳檔案</span>
                         <input
-                          id="file-upload"
-                          name="file-upload"
+                          id="photo-upload"
+                          name="photo-upload"
                           type="file"
                           className="sr-only"
-                          onChange={handleFileChange}
+                          onChange={handlePhotoFileChange}
                         />
                       </label>
                       <p className="pl-1">嗚呼呼呼</p>
                     </div>
                     <p className="text-xs leading-5 text-gray-600">
                       PNG, JPG, GIF up to 10MB
+                    </p>
+                  </div>
+                </div>
+              </div>
+              {/* gpx檔案上傳 */}
+              <div className="col-span-full">
+                <label
+                  htmlFor="cover-photo"
+                  className="block text-lg font-medium leading-6 text-gray-900"
+                >
+                  gpx檔案上傳
+                </label>
+
+                <div className="mt-2 flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10">
+                  <div className="text-center">
+                    {/* 顯示預覽 */}
+                    {selectedGpxFile ? (
+                      <div>
+                        {/* 移除照片的按鈕 */}
+                        <p>{selectedGpxFile}</p>
+                        <button
+                          type="button"
+                          onClick={handleRemoveGpxFile}
+                          className="mt-2 inline-flex rounded-md items-center px-2 py-1 text-xs font-medium text-red-600 hover:text-red-800 focus:outline-none focus:ring-2 focus:ring-red-500"
+                        >
+                          <MdDelete className="w-4 h-4 mr-1" />
+                          移除檔案
+                        </button>
+                      </div>
+                    ) : (
+                      <FaMapLocationDot
+                        className="mx-auto h-12 w-12 text-gray-300"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <div className="mt-4 flex justify-center text-sm leading-6 text-gray-600">
+                      <label
+                        htmlFor="gpxfile-upload"
+                        className="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 focus-within:outline-none focus-within:ring-2  "
+                      >
+                        <span>上傳檔案</span>
+                        <input
+                          id="gpxfile-upload"
+                          name="gpxfile-upload"
+                          type="file"
+                          className="sr-only"
+                          onChange={handleGpxFileChange}
+                        />
+                      </label>
+                      <p className="pl-1">嘿嘿嘿</p>
+                    </div>
+                    <p className="text-xs leading-5 text-gray-600">
+                      選擇一個.gpx檔案
                     </p>
                   </div>
                 </div>
@@ -279,7 +359,7 @@ export default function ArticleForm() {
               文章內容
             </h2>
             <p className="mt-1 text-sm leading-6 text-gray-600">寫愈多愈好</p>
-            <MarkdownEdit />
+            <MarkdownEdit onChange={handleMarkdownChange} />
           </div>
         </div>
 

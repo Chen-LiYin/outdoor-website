@@ -37,7 +37,14 @@ export default function MyMap({ selectedRoute }) {
           <BaseLayer checked name="Thunderforest Landscape">
             <TileLayer
               attribution='&copy; <a href="http://www.thunderforest.com/">Thunderforest</a>, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url={`https://{s}.tile.thunderforest.com/landscape/{z}/{x}/{y}.png?apikey=${apiKey}`}
+              url={`https://{s}.tile.thunderforest.com/landscape/{z}/{x}/{y}.png?apikey=3fcca1b28a2545fcabefab00588f6800`}
+              maxZoom={22}
+            />
+          </BaseLayer>
+          <BaseLayer checked name="Thunderforest outdoors">
+            <TileLayer
+              attribution='&copy; <a href="http://www.thunderforest.com/">Thunderforest</a>, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url={`https://{s}.tile.thunderforest.com/outdoors/{z}/{x}/{y}.png?apikey=3fcca1b28a2545fcabefab00588f6800`}
               maxZoom={22}
             />
           </BaseLayer>

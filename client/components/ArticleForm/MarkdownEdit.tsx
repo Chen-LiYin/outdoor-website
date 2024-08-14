@@ -1,6 +1,7 @@
 import dynamic from "next/dynamic";
 import MarkdownIt from "markdown-it";
 import "react-markdown-editor-lite/lib/index.css";
+import { useState } from "react";
 
 const importEditor = () =>
   import("react-markdown-editor-lite").then((res) => {
@@ -31,13 +32,20 @@ function onImageUpload(file: Blob) {
   });
 }
 
-export default function MyMarkdownEditor() {
+export default function MyMarkdownEditor({ onChange }) {
+  const [markdownContent, setMarkdownContent] = useState("");
+  const handleEditorChange = ({ html, text }: any) => {
+    setMarkdownContent(text);
+    onChange(text);
+  };
+
   return (
     <div>
       <MdEditor
         style={{ height: "500px" }}
         className=" rounded-md"
         onImageUpload={onImageUpload}
+        onChange={handleEditorChange} //捕獲編輯器內容
         shortcuts="true"
         syncScrollMode="rightFollowLeft"
         renderHTML={(text: any) => mdParser.render(text)}
