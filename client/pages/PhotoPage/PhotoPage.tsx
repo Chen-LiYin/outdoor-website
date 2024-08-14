@@ -2,25 +2,6 @@ import React, { useEffect } from "react";
 import VedioCard from "../../components/VedioPage/VedioCard";
 import AblumData from "../../public/data/AlbumData";
 
-const videosData = [
-  {
-    url: "https://www.youtube.com/embed/GTBu66TTJ7Y?si=TzB3FJo8DxaOObJx&amp;start=1",
-    title: "石山秀湖上卑南主",
-  },
-  {
-    url: "https://www.youtube.com/embed/tVDaUf_eqdc?si=6rnIw5pix0uf1XCz",
-    title: "饅頭山",
-  },
-  {
-    url: "https://www.youtube.com/embed/OPZFHNYuzS4?si=oySZIBqnKE3Tynlx",
-    title: "白雞三山",
-  },
-  {
-    url: "https://www.youtube.com/embed/GTBu66TTJ7Y?si=TzB3FJo8DxaOObJx&amp;start=1",
-    title: "石山秀湖上卑南主",
-  },
-];
-
 export default function PhotoPage() {
   const [albumData, setAlbumData] = React.useState<any[]>([]);
   const [loading, setLoading] = React.useState(true);
@@ -62,13 +43,9 @@ export default function PhotoPage() {
         </div>
 
         <div className="grid md:grid-cols-2 gap-2 grid-cols-1">
-          {videosData.map((video, index) => (
-            <VedioCard key={index} url={video.url} title={video.title} />
-          ))}
           {albumData.map((album, index) => (
             <div key={index} className="m-4 p-4 border rounded shadow">
               <h3 className="text-lg font-bold mb-2">{album.title}</h3>
-              <p className="mb-4">{album.description}</p>
               <div
                 className="pa-gallery-player-widget"
                 style={{ width: "100%", height: "480px" }}
