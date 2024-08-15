@@ -33,7 +33,9 @@ const Home: NextPage = () => {
         <div className=" bg-gray-200 h-[2px] mt-8 rounded-md"></div>
         <div className="   pt-4 flex-col  mt-6">
           <div className="justify-center m-1 items-center">
-            <p className="text-center text-xl mb-10">山行頻道</p>
+            <a href="/VedioPage/VedioPage">
+              <p className="text-center text-xl mb-10 ">山行頻道</p>
+            </a>
             <YoutubeEmbed url={youtubeVideoUrl} />
           </div>
         </div>
