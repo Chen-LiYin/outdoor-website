@@ -54,7 +54,7 @@ export default function ArticleTable() {
   };
 
   return (
-    <div className=" w-full pl-[14rem] ">
+    <div className=" w-full pl-[12rem] ">
       <section className="sm:p-5 antialiased">
         <div>
           <p className="px-4 text-xl">文章管理</p>
