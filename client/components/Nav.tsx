@@ -182,19 +182,9 @@ export default function Nav() {
                   href="/QAPage/QAPage"
                   className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
                 >
-                  Q&A
+                  問答管理
                 </a>
               </li>
-              {isLogin && (
-                <li>
-                  <Link
-                    href="/Admin/CreatePost"
-                    className="block mr-4 py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0"
-                  >
-                    dashboard
-                  </Link>
-                </li>
-              )}
               {isLogin ? (
                 <li>
                   <a className="block py-2 px-3 text-gray-900 rounded md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 ">
@@ -209,6 +199,16 @@ export default function Nav() {
                   >
                     {"登入"}
                   </a>
+                </li>
+              )}
+              {isLogin && (
+                <li>
+                  <Link
+                    href="/Dashboard/Dashboard"
+                    className="block mr-4 py-2 px-3 text-red-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0"
+                  >
+                    後台管理
+                  </Link>
                 </li>
               )}
               {isLogin && (
