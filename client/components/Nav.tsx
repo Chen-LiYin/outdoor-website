@@ -6,6 +6,7 @@ export default function Nav() {
   const [isNavExpanded, setIsNavExpanded] = useState(false);
   const [isDropdownExpanded, setIsDropdownExpanded] = useState(false);
   const [isMobileView, setIsMobileView] = useState(false);
+  const [isLogin, setIsLogin] = useState(true);
 
   useEffect(() => {
     function handleResize() {
@@ -184,14 +185,42 @@ export default function Nav() {
                   Q&A
                 </a>
               </li>
-              <li>
-                <a
-                  href="/Login/Login"
-                  className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
-                >
-                  登入
-                </a>
-              </li>
+              {isLogin && (
+                <li>
+                  <Link
+                    href="/Admin/CreatePost"
+                    className="block mr-4 py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0"
+                  >
+                    dashboard
+                  </Link>
+                </li>
+              )}
+              {isLogin ? (
+                <li>
+                  <a className="block py-2 px-3 text-gray-900 rounded md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 ">
+                    {"哈囉 xxx "}
+                  </a>
+                </li>
+              ) : (
+                <li>
+                  <a
+                    href="/Login/Login"
+                    className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
+                  >
+                    {"登入"}
+                  </a>
+                </li>
+              )}
+              {isLogin && (
+                <li>
+                  <Link
+                    href=""
+                    className="block mr-4 py-2 px-3 text-red-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0"
+                  >
+                    登出
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
         </div>
