@@ -182,7 +182,7 @@ export default function Nav() {
                   href="/QAPage/QAPage"
                   className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
                 >
-                  問答管理
+                  問題解惑
                 </a>
               </li>
               {isLogin ? (
@@ -204,7 +204,7 @@ export default function Nav() {
               {isLogin && (
                 <li>
                   <Link
-                    href="/Dashboard/Dashboard"
+                    href="/Dashboard/Dashboard?tab=文章管理"
                     className="block mr-4 py-2 px-3 text-red-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0"
                   >
                     後台管理

@@ -5,6 +5,7 @@ import { MdPhotoSizeSelectActual, MdDelete } from "react-icons/md";
 import { FaMapLocationDot } from "react-icons/fa6";
 import "react-datepicker/dist/react-datepicker.css";
 import { FaCalendarAlt } from "react-icons/fa";
+import { IoReturnUpBackOutline } from "react-icons/io5";
 import Select, { StylesConfig } from "react-select";
 import chroma from "chroma-js";
 import { ColourOption, colourOptions } from "../../public/data/color";
@@ -136,6 +137,14 @@ export default function ArticleForm() {
       <div className="mt-6 mx-auto lg:w-[1000px] md:w-[800px]">
         <div className="space-y-12">
           <div className="border-b border-gray-900/10 pb-12">
+            <a
+              href="/Dashboard/Dashboard?tab=文章管理"
+              className="flex items-center hover:text-gray-400 cursor-pointer"
+            >
+              <IoReturnUpBackOutline className="w-7 h-7  m-2 " />
+              返回
+            </a>
+
             <h2 className="text-2xl font-semibold leading-7 text-gray-900">
               新增文章
             </h2>

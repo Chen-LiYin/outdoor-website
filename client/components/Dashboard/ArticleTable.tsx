@@ -90,11 +90,10 @@ export default function ArticleTable() {
               </div>
 
               <div className="w-full md:w-auto flex flex-col md:flex-row space-y-2 md:space-y-0 items-stretch md:items-center justify-end md:space-x-3 flex-shrink-0">
-                <button
+                <a
                   type="button"
                   id="createProductModalButton"
-                  data-modal-target="createProductModal"
-                  data-modal-toggle="createProductModal"
+                  href="/ArticleForm/ArticleForm"
                   className="flex items-center justify-center text-black bg-[#f6c68a] hover:bg-[#f9be77] focus:ring-2 focus:ring-[#794200] font-medium rounded-lg text-sm px-4 py-2  focus:outline-none "
                 >
                   <svg
@@ -110,7 +109,7 @@ export default function ArticleTable() {
                     />
                   </svg>
                   新增文章
-                </button>
+                </a>
 
                 <div className="flex items-center space-x-3 w-full md:w-auto">
                   {/* action button */}
