@@ -7,6 +7,7 @@
   },
   "dependencies": {
     "@ckeditor/ckeditor5-react": "^11.2.0",
+    "@google/genai": "^2.18.0",
     "@tailwindcss/line-clamp": "^0.4.4",
     "@tmcw/togeojson": "^5.8.1",
     "autoprefixer": "^10.4.14",

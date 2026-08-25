@@ -49,6 +49,21 @@ ul {
   list-style: none;
 }
 
+/* 網站全域把 ul 的 padding/list-style 清掉了（給 nav/footer 選單用），
+   但 CKEditor 內文的清單需要保留正常縮排跟項目符號才看得出來是清單 */
+.ck-content ul,
+.ck-content ol {
+  padding-left: 1.5em;
+}
+
+.ck-content ul {
+  list-style: disc;
+}
+
+.ck-content ol {
+  list-style: decimal;
+}
+
 button {
   padding: 0.5rem 1rem;
   font-weight: bold;
