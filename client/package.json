@@ -6,10 +6,12 @@
     "start": "next start"
   },
   "dependencies": {
+    "@ckeditor/ckeditor5-react": "^11.2.0",
     "@tailwindcss/line-clamp": "^0.4.4",
     "@tmcw/togeojson": "^5.8.1",
     "autoprefixer": "^10.4.14",
     "chroma-js": "^2.4.2",
+    "ckeditor5": "^48.4.0",
     "express": "^4.18.2",
     "highlight.js": "^11.9.0",
     "leaflet": "^1.9.4",
