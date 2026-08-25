@@ -19,6 +19,9 @@ privateKey.json
 
 # misc
 .DS_Store
+/.claude
+/.next
+/.vscode
 
 # debug
 npm-debug.log*
