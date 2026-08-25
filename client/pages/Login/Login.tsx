@@ -1,6 +1,6 @@
-import Link from "next/link";
-import React from "react";
-import Image from "next/image";
+import Link from 'next/link';
+import React from 'react';
+import Image from 'next/image';
 
 export default function Login() {
   return (
@@ -8,7 +8,7 @@ export default function Login() {
       <section className="h-[650px] flex items-center justify-center ">
         <div className="bg-gray-100 flex rounded-xl shadow-lg max-w-3xl ">
           <div className=" w-80 p-6 ">
-            <h1 className="text-xl font-bold text-black">豬窩戶外工作室</h1>
+            <h1 className="text-xl font-bold text-black">Jerry's Diary</h1>
             <p className="my-4 text-sm font-mono text-gray-700">
               HI Pigs! please login
             </p>
@@ -55,7 +55,7 @@ export default function Login() {
           <div className="sm:block hidden w-1/2 bg-center bg-contain relative">
             <Image
               className="rounded-xl object-cover w-full h-full"
-              src={require("../../public/photo/007.jpg")}
+              src={require('../../public/photo/007.jpg')}
               alt="logo"
               width={300}
               height={600}

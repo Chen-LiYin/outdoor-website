@@ -1,11 +1,11 @@
-import Link from "next/link";
+import Link from 'next/link';
 
 export default function Footer() {
   return (
     <footer className="bg-white w-screen ">
       <div className="px-4 py-[28px] bg-gray-100  flex-col  ">
         <p className="text-sm text-gray-500 text-center mb-4">
-          © 2024. 豬窩戶外工作室 | All rights reserved. | 版權所有
+          © 2024. Jerry's Diary | All rights reserved. | 版權所有
         </p>
         <div className="flex mt-4 justify-center md:mt-0 space-x-5 rtl:space-x-reverse">
           <div className="bg-white rounded-full p-2">

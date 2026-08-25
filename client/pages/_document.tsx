@@ -1,17 +1,16 @@
-import Document, { Head, Html, Main, NextScript } from "next/document";
+import Document, { Head, Html, Main, NextScript } from 'next/document';
 
 class MyDocument extends Document {
   render() {
-    let description =
-      "A General-Purpose Smart Screening Checklist System Text Mining of The Eletronic Medical System";
-    let ogimage = "../public/carryu_small_logo_white_background.png";
-    let sitename = "carryuu.student.ncu.edu.tw";
-    let title = "Smart Screening Checklist System";
+    let description = "Jerry's Diary — 分享登山、戶外活動的旅程紀錄與資訊";
+    let ogimage = '/smalllogo.png';
+    let sitename = "Jerry's Diary — 分享登山、戶外活動的旅程紀錄與資訊";
+    let title = "Jerry's Diary — 登山、戶外活動的旅程紀錄";
 
     return (
       <Html lang="en">
         <Head>
-          <link rel="icon" href="/carryu_small_logo.svg" />
+          <link rel="icon" href="/smalllogo.svg" />
           <meta name="description" content={description} />
           <meta property="og:site_name" content={sitename} />
           <meta property="og:description" content={description} />

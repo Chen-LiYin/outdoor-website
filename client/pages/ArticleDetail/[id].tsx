@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
-import { useRouter } from "next/router";
-import Head from "next/head";
-import DiaryCard from "../../components/DiaryCard";
-import { getArticle, getRelatedArticles, Article } from "../../lib/api";
-import { tagLabel } from "../../lib/tags";
-import "ckeditor5/ckeditor5-content.css";
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
+import Head from 'next/head';
+import DiaryCard from '../../components/DiaryCard';
+import { getArticle, getRelatedArticles, Article } from '../../lib/api';
+import { tagLabel } from '../../lib/tags';
+import 'ckeditor5/ckeditor5-content.css';
 
 interface TocItem {
   id: string;
@@ -13,11 +13,11 @@ interface TocItem {
 }
 
 function addHeadingIds(html: string): { html: string; toc: TocItem[] } {
-  if (typeof window === "undefined") return { html, toc: [] };
+  if (typeof window === 'undefined') return { html, toc: [] };
 
   const parser = new DOMParser();
-  const doc = parser.parseFromString(html, "text/html");
-  const headings = doc.querySelectorAll("h1, h2, h3");
+  const doc = parser.parseFromString(html, 'text/html');
+  const headings = doc.querySelectorAll('h1, h2, h3');
   const toc: TocItem[] = [];
 
   headings.forEach((heading, index) => {
@@ -25,7 +25,7 @@ function addHeadingIds(html: string): { html: string; toc: TocItem[] } {
     heading.id = id;
     toc.push({
       id,
-      text: heading.textContent ?? "",
+      text: heading.textContent ?? '',
       level: Number(heading.tagName.substring(1)),
     });
   });
@@ -35,13 +35,13 @@ function addHeadingIds(html: string): { html: string; toc: TocItem[] } {
 
 export default function ArticleDetail() {
   const router = useRouter();
-  const id = typeof router.query.id === "string" ? router.query.id : null;
+  const id = typeof router.query.id === 'string' ? router.query.id : null;
 
   const [article, setArticle] = useState<Article | null>(null);
   const [related, setRelated] = useState<Article[]>([]);
   const [toc, setToc] = useState<TocItem[]>([]);
-  const [contentHtml, setContentHtml] = useState("");
-  const [error, setError] = useState("");
+  const [contentHtml, setContentHtml] = useState('');
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!id) return;
@@ -70,7 +70,7 @@ export default function ArticleDetail() {
   return (
     <>
       <Head>
-        <title>{article.title}｜豬窩戶外工作室</title>
+        <title>{article.title}｜Jerry's Diary</title>
         <meta name="description" content={article.summary} />
         <meta property="og:title" content={article.title} />
         <meta property="og:description" content={article.summary} />
@@ -89,8 +89,8 @@ export default function ArticleDetail() {
         </h1>
         <div className="mt-2 flex items-center gap-3 text-sm text-gray-500">
           <time>
-            {new Date(article.start_date).toLocaleDateString("zh-TW")} ~{" "}
-            {new Date(article.end_date).toLocaleDateString("zh-TW")}
+            {new Date(article.start_date).toLocaleDateString('zh-TW')} ~{' '}
+            {new Date(article.end_date).toLocaleDateString('zh-TW')}
           </time>
         </div>
         <div className="mt-2 flex gap-2 flex-wrap">
@@ -145,7 +145,7 @@ export default function ArticleDetail() {
                   summary={a.summary}
                   image={a.image}
                   tags={a.tags}
-                  date={new Date(a.start_date).toLocaleDateString("zh-TW")}
+                  date={new Date(a.start_date).toLocaleDateString('zh-TW')}
                 />
               ))}
             </div>

@@ -51,6 +51,10 @@ ul {
 
 /* 網站全域把 ul 的 padding/list-style 清掉了（給 nav/footer 選單用），
    但 CKEditor 內文的清單需要保留正常縮排跟項目符號才看得出來是清單 */
+.ck-content {
+  --ck-content-font-family: "Noto Serif TC", serif;
+}
+
 .ck-content ul,
 .ck-content ol {
   padding-left: 1.5em;
