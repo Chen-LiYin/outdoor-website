@@ -6,10 +6,10 @@ const CKEditorField = dynamic(() => import("./CKEditorField"), {
   ssr: false,
 });
 
-export default function MyMarkdownEditor({ onChange }) {
+export default function MyMarkdownEditor({ onChange, initialData }) {
   return (
     <div>
-      <CKEditorField onChange={onChange} />
+      <CKEditorField onChange={onChange} initialData={initialData} />
     </div>
   );
 }

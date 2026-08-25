@@ -1,49 +1,33 @@
-import React, { useState } from "react";
-
-const TableData = [
-  {
-    title: "高領古道",
-    // (限300字)
-    start_date: "2021/10/10",
-    end_date: "2021/10/12",
-    summary:
-      "北坑溪古道修築於日治大正十二年（1923），完工於大正十四年（1925），全長約74 公里，為日治時期所修築的理蕃道路之一，此道路位於今日新竹五峰鄉與苗栗縣泰安鄉的後山地帶，最大特點是呈現「南北向」的道路系統，在日治時期的山區交通史上扮演著相當重要角色。 從日治大正六年（1917）起，發生霞喀羅事件，造成修築隘勇線，也加速「霞喀羅道路」與「北坑溪道路」的修築，以鎮壓與管理霞喀羅群，但道路沒有直接通過部落。 古道在 2004 年前後，曾由雪霸國家公園整修觀霧到二本松路段，隨即遇到颱風，而荒廢至今。觀霧到檜山駐在所路段，部分變成大鹿林道，從檜山駐在所到田村臺駐在所路段，則屬於崩塌，不利於行",
-    image: "/photo/001.jpg",
-    span: "中級山",
-  },
-  {
-    title: "Article 2 Title",
-    start_date: "2021/09/10",
-    end_date: "2021/10/12",
-    summary: "Summary of Article 2.",
-    image: "/photo/002.jpg",
-    span: "高山",
-  },
-  {
-    title: "高領古道",
-    // (限300字)
-    start_date: "2021/10/10",
-    end_date: "2021/10/12",
-    summary:
-      "北坑溪古道修築於日治大正十二年（1923），完工於大正十四年（1925），全長約74 公里，為日治時期所修築的理蕃道路之一，此道路位於今日新竹五峰鄉與苗栗縣泰安鄉的後山地帶，最大特點是呈現「南北向」的道路系統，在日治時期的山區交通史上扮演著相當重要角色。 從日治大正六年（1917）起，發生霞喀羅事件，造成修築隘勇線，也加速「霞喀羅道路」與「北坑溪道路」的修築，以鎮壓與管理霞喀羅群，但道路沒有直接通過部落。 古道在 2004 年前後，曾由雪霸國家公園整修觀霧到二本松路段，隨即遇到颱風，而荒廢至今。觀霧到檜山駐在所路段，部分變成大鹿林道，從檜山駐在所到田村臺駐在所路段，則屬於崩塌，不利於行",
-    image: "/photo/001.jpg",
-    span: "中級山",
-  },
-  {
-    title: "Article 2 Title",
-    start_date: "2021/09/10",
-    end_date: "2021/10/12",
-    summary: "Summary of Article 2.",
-    image: "/photo/002.jpg",
-    span: "高山",
-  },
-];
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/router";
+import { getArticles, deleteArticle, Article } from "../../lib/api";
+import { tagLabel } from "../../lib/tags";
 
 export default function ArticleTable() {
+  const router = useRouter();
   const [isActionsDropdownOpen, setIsActionsDropdownOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [TableData, setTableData] = useState<Article[]>([]);
+  const [loading, setLoading] = useState(true);
   const totalItems = TableData.length;
-  const totalPages = Math.ceil(totalItems / 10);
+  const totalPages = Math.max(1, Math.ceil(totalItems / 10));
+
+  const loadArticles = () => {
+    setLoading(true);
+    getArticles()
+      .then(setTableData)
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadArticles();
+  }, []);
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("確定要刪除這篇文章嗎？")) return;
+    await deleteArticle(id);
+    loadArticles();
+  };
 
   const toggleActionsDropdown = () => {
     setIsActionsDropdownOpen(!isActionsDropdownOpen);
@@ -171,23 +155,74 @@ export default function ArticleTable() {
                     <th scope="col" className="px-2 py-3">
                       標籤
                     </th>
+                    <th scope="col" className="px-2 py-3">
+                      狀態
+                    </th>
+                    <th scope="col" className="px-2 py-3">
+                      操作
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {TableData.map((article, index) => (
-                    <tr className="border-b hover:bg-slate-50 cursor-pointer">
+                  {loading && (
+                    <tr>
+                      <td colSpan={7} className="px-2 py-6 text-gray-500">
+                        載入中…
+                      </td>
+                    </tr>
+                  )}
+                  {!loading && TableData.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="px-2 py-6 text-gray-500">
+                        還沒有文章
+                      </td>
+                    </tr>
+                  )}
+                  {TableData.map((article) => (
+                    <tr
+                      key={article._id}
+                      onClick={() => router.push(`/ArticleDetail/${article._id}`)}
+                      className="border-b hover:bg-slate-50 cursor-pointer"
+                    >
                       <th
                         scope="row"
                         className="px-2 py-3 font-medium text-gray-900 whitespace-nowrap "
                       >
                         {article.title}
                       </th>
-                      <td className="px-1 py-3">{article.start_date}</td>
-                      <td className="px-1 py-3">{article.end_date}</td>
+                      <td className="px-1 py-3">
+                        {new Date(article.start_date).toLocaleDateString("zh-TW")}
+                      </td>
+                      <td className="px-1 py-3">
+                        {new Date(article.end_date).toLocaleDateString("zh-TW")}
+                      </td>
                       <td className="px-2 py-3 max-w-[12rem] truncate">
                         {article.summary}
                       </td>
-                      <td className="px-2 py-3">{article.span}</td>
+                      <td className="px-2 py-3">
+                        {article.tags.map((t) => tagLabel(t)).join("、")}
+                      </td>
+                      <td className="px-2 py-3">
+                        {article.status === "draft" ? "草稿" : "已發布"}
+                      </td>
+                      <td
+                        className="px-2 py-3 whitespace-nowrap"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <a
+                          href={`/ArticleForm/ArticleForm?id=${article._id}`}
+                          className="text-[#b04c1e] hover:underline mr-3"
+                        >
+                          編輯
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(article._id)}
+                          className="text-red-600 hover:underline"
+                        >
+                          刪除
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useRouter } from "next/router";
 import MarkdownEdit from "../../components/ArticleForm/MarkdownEdit";
 import DatePicker from "react-datepicker";
 import { MdPhotoSizeSelectActual, MdDelete } from "react-icons/md";
@@ -8,7 +9,15 @@ import { FaCalendarAlt } from "react-icons/fa";
 import { IoReturnUpBackOutline } from "react-icons/io5";
 import Select, { StylesConfig } from "react-select";
 import chroma from "chroma-js";
-import { ColourOption, colourOptions } from "../../public/data/color";
+import { ColourOption } from "../../public/data/color";
+import { tagOptions } from "../../lib/tags";
+import {
+  getArticle,
+  createArticle,
+  updateArticle,
+  uploadImage,
+  uploadGpx,
+} from "../../lib/api";
 
 //tag options 客製樣式
 const customStyles: StylesConfig<ColourOption, true> = {
@@ -74,14 +83,56 @@ const customStyles: StylesConfig<ColourOption, true> = {
 };
 
 export default function ArticleForm() {
+  const router = useRouter();
+  const articleId = typeof router.query.id === "string" ? router.query.id : null;
+  const isEditMode = Boolean(articleId);
+
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
   const [selectedTags, setSelectedTags] = useState([]);
-  const [selectedPhotoFile, setSelectedPhotoFile] = useState(null);
+  const [selectedPhotoFile, setSelectedPhotoFile] = useState(null); // 預覽用網址
+  const [photoFile, setPhotoFile] = useState<File | null>(null); // 真正要上傳的檔案
   const [markdownContent, setMarkdownContent] = useState("");
+  const [initialContent, setInitialContent] = useState<string | null>(
+    isEditMode ? null : "",
+  );
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
-  const [selectedGpxFile, setSelectedGpxFile] = useState(null);
+  const [selectedGpxFile, setSelectedGpxFile] = useState(null); // 顯示用檔名
+  const [gpxFile, setGpxFile] = useState<File | null>(null); // 真正要上傳的檔案
+  const [existingImage, setExistingImage] = useState<string | null>(null);
+  const [existingGpx, setExistingGpx] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [loadingArticle, setLoadingArticle] = useState(isEditMode);
+
+  // 編輯模式：載入既有文章資料
+  useEffect(() => {
+    if (!articleId) return;
+    getArticle(articleId)
+      .then((article) => {
+        setTitle(article.title);
+        setSummary(article.summary);
+        setStartDate(new Date(article.start_date));
+        setEndDate(new Date(article.end_date));
+        setSelectedTags(
+          article.tags.map((value) => {
+            const option = tagOptions.find((t) => t.value === value);
+            return option ?? { value, label: value, color: "#ad864c" };
+          }),
+        );
+        setSelectedPhotoFile(article.image);
+        setExistingImage(article.image);
+        if (article.gpx_file) {
+          setSelectedGpxFile(article.gpx_file.split("/").pop());
+          setExistingGpx(article.gpx_file);
+        }
+        setInitialContent(article.content);
+        setMarkdownContent(article.content);
+      })
+      .catch((err) => setFormError(err.message))
+      .finally(() => setLoadingArticle(false));
+  }, [articleId]);
 
   //即時預覽照片
   const handlePhotoFileChange = (event) => {
@@ -91,37 +142,30 @@ export default function ArticleForm() {
       // 使用 URL.createObjectURL 創建文件的 URL
       const PhotofileUrl = URL.createObjectURL(Photofile);
       setSelectedPhotoFile(PhotofileUrl);
+      setPhotoFile(Photofile);
     }
   };
   const handleRemovePhotoFile = () => {
     setSelectedPhotoFile(null);
+    setPhotoFile(null);
   };
 
   //管理gpxfile url
   const handleGpxFileChange = (event) => {
-    const gpxFile = event.target.files[0];
+    const gpx = event.target.files[0];
 
-    if (gpxFile) {
-      const gpxFileUrl = URL.createObjectURL(gpxFile);
-      setSelectedGpxFile(gpxFile.name);
+    if (gpx) {
+      setSelectedGpxFile(gpx.name);
+      setGpxFile(gpx);
     }
   };
   const handleRemoveGpxFile = () => {
     setSelectedGpxFile(null);
+    setGpxFile(null);
   };
 
   //tag options
-  const options = [
-    { value: "intermediate", label: "中級山", color: "#ad864c" },
-    { value: "high", label: "高山", color: "#ad864c" },
-    { value: "intermediate_to_high", label: "中級山上高山", color: "#ad864c" },
-    { value: "knowledge", label: "知識", color: "#ad864c" },
-    { value: "outdoor", label: "戶外專題", color: "#ad864c" },
-    { value: "greek", label: "溯溪", color: "#ad864c" },
-    { value: "climb", label: "攀岩", color: "#ad864c" },
-    { value: "diary", label: "日常隨筆", color: "#ad864c" },
-    // Add more options as needed
-  ];
+  const options = tagOptions;
 
   //捕獲tag的變化
   const handleTagChange = (selectedOptions) => {
@@ -130,6 +174,54 @@ export default function ArticleForm() {
   //捕獲內文內容
   const handleMarkdownChange = (content) => {
     setMarkdownContent(content); // 更新狀態
+  };
+
+  const handleSubmit = async (
+    event: React.MouseEvent,
+    status: "draft" | "published",
+  ) => {
+    event.preventDefault();
+    setFormError("");
+
+    if (!title.trim() || !summary.trim() || !startDate || !endDate) {
+      setFormError("請填寫標題、摘要與時間");
+      return;
+    }
+    if (!photoFile && !existingImage) {
+      setFormError("請上傳封面照片");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const imageUrl = photoFile ? await uploadImage(photoFile) : existingImage;
+      const gpxUrl = gpxFile
+        ? await uploadGpx(gpxFile)
+        : existingGpx || undefined;
+
+      const payload = {
+        title,
+        summary,
+        start_date: startDate.toISOString(),
+        end_date: endDate.toISOString(),
+        image: imageUrl,
+        tags: selectedTags.map((t) => t.value),
+        gpx_file: gpxUrl,
+        content: markdownContent,
+        status,
+      };
+
+      if (isEditMode) {
+        await updateArticle(articleId, payload);
+      } else {
+        await createArticle(payload);
+      }
+      router.push("/Dashboard/Dashboard?tab=文章管理");
+    } catch (err: any) {
+      setFormError(err.message ?? "儲存失敗，請稍後再試");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -146,7 +238,7 @@ export default function ArticleForm() {
             </a>
 
             <h2 className="text-2xl font-semibold leading-7 text-gray-900">
-              新增文章
+              {isEditMode ? "編輯文章" : "新增文章"}
             </h2>
             <p className="mt-1 text-sm leading-6 text-gray-600">
               快來分享讚讚的文章吧
@@ -184,7 +276,6 @@ export default function ArticleForm() {
                     value={summary}
                     onChange={(e) => setSummary(e.target.value)}
                     className="block p-3 w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset  sm:text-sm sm:leading-6"
-                    defaultValue={""}
                   />
                 </div>
               </div>
@@ -295,6 +386,7 @@ export default function ArticleForm() {
                           id="photo-upload"
                           name="photo-upload"
                           type="file"
+                          accept="image/*,.heic,.heif"
                           className="sr-only"
                           onChange={handlePhotoFileChange}
                         />
@@ -348,6 +440,7 @@ export default function ArticleForm() {
                           id="gpxfile-upload"
                           name="gpxfile-upload"
                           type="file"
+                          accept=".gpx"
                           className="sr-only"
                           onChange={handleGpxFileChange}
                         />
@@ -368,29 +461,45 @@ export default function ArticleForm() {
               文章內容
             </h2>
             <p className="mt-1 text-sm leading-6 text-gray-600">寫愈多愈好</p>
-            <MarkdownEdit onChange={handleMarkdownChange} />
+            {loadingArticle ? (
+              <p className="mt-4 text-gray-500">載入文章內容中…</p>
+            ) : (
+              <MarkdownEdit
+                onChange={handleMarkdownChange}
+                initialData={initialContent}
+              />
+            )}
           </div>
         </div>
+
+        {formError && (
+          <p className="mt-4 text-sm text-red-600 text-right">{formError}</p>
+        )}
 
         <div className="my-6 flex items-center justify-end gap-x-3">
           <button
             type="button"
+            onClick={() => router.push("/Dashboard/Dashboard?tab=文章管理")}
             className="rounded-xl opacity-30 text-red-900 px-3 py-1.5 text-sm font-semibold ring-1 ring-red-800  shadow-sm hover:ring-1  focus-visible:outline-red-600"
           >
             捨棄
           </button>
           <button
             type="button"
-            className="rounded-xl w-20 text-gray-900 bg-white hover:bg-gray-100 border border-gray-200  px-3 py-1.5 text-sm font-semibold  shadow-sm  focus-visible:outline-gray-600"
+            disabled={submitting}
+            onClick={(e) => handleSubmit(e, "draft")}
+            className="rounded-xl w-20 text-gray-900 bg-white hover:bg-gray-100 border border-gray-200  px-3 py-1.5 text-sm font-semibold  shadow-sm  focus-visible:outline-gray-600 disabled:opacity-50"
           >
             草稿
           </button>
 
           <button
-            type="submit"
-            className=" rounded-xl w-20 bg-[#b04c1e] px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-amber-700  focus-visible:outline-amber-600"
+            type="button"
+            disabled={submitting}
+            onClick={(e) => handleSubmit(e, "published")}
+            className=" rounded-xl w-20 bg-[#b04c1e] px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-amber-700  focus-visible:outline-amber-600 disabled:opacity-50"
           >
-            發布
+            {submitting ? "儲存中" : "發布"}
           </button>
         </div>
       </div>

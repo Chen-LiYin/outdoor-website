@@ -17,7 +17,6 @@ router.post("/", async (req, res) => {
 router.get("/", async (req, res) => {
   try {
     const videos = await Video.find();
-    if (!video) return res.status(404).json({ message: "video not found" });
     res.status(200).json(videos);
   } catch (error) {
     res.status(500).json({ message: error.message });

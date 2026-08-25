@@ -1,0 +1,87 @@
+export const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001";
+
+export interface Article {
+  _id: string;
+  title: string;
+  start_date: string;
+  end_date: string;
+  summary: string;
+  image: string;
+  tags: string[];
+  gpx_file?: string;
+  content: string;
+  status: "draft" | "published";
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ArticlePayload {
+  title: string;
+  start_date: string;
+  end_date: string;
+  summary: string;
+  image: string;
+  tags: string[];
+  gpx_file?: string;
+  content: string;
+  status: "draft" | "published";
+}
+
+// 所有 API 呼叫的共用入口：組 URL、處理 JSON body、統一錯誤處理都在這裡做一次
+async function apiRequest<T>(
+  path: string,
+  options: { method?: string; body?: unknown; query?: Record<string, string | undefined> } = {},
+): Promise<T> {
+  const { method = "GET", body, query } = options;
+
+  const qs = query
+    ? Object.entries(query)
+        .filter(([, v]) => v)
+        .map(([k, v]) => `${k}=${encodeURIComponent(v!)}`)
+        .join("&")
+    : "";
+
+  const res = await fetch(`${API_URL}${path}${qs ? `?${qs}` : ""}`, {
+    method,
+    headers: body instanceof FormData ? undefined : { "Content-Type": "application/json" },
+    body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data?.message || "發生錯誤，請稍後再試");
+  }
+  return data;
+}
+
+export const getArticles = (params?: { status?: string; tag?: string }) =>
+  apiRequest<Article[]>("/api/articles", { query: params });
+
+export const getArticle = (id: string) =>
+  apiRequest<Article>(`/api/articles/${id}`);
+
+export const getRelatedArticles = (id: string) =>
+  apiRequest<Article[]>(`/api/articles/${id}/related`);
+
+export const createArticle = (payload: ArticlePayload) =>
+  apiRequest<Article>("/api/articles", { method: "POST", body: payload });
+
+export const updateArticle = (id: string, payload: ArticlePayload) =>
+  apiRequest<Article>(`/api/articles/${id}`, { method: "PATCH", body: payload });
+
+export const deleteArticle = (id: string) =>
+  apiRequest<void>(`/api/articles/${id}`, { method: "DELETE" });
+
+async function uploadFile(file: File, endpoint: string): Promise<string> {
+  const formData = new FormData();
+  formData.append("file", file);
+  const data = await apiRequest<{ url: string }>(`/api/uploads/${endpoint}`, {
+    method: "POST",
+    body: formData,
+  });
+  return `${API_URL}${data.url}`;
+}
+
+export const uploadImage = (file: File) => uploadFile(file, "image");
+export const uploadGpx = (file: File) => uploadFile(file, "gpx");

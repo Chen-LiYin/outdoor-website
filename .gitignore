@@ -17,6 +17,9 @@ privateKey.json
 # production
 /build
 
+# uploaded files (server)
+server/uploads/
+
 # misc
 .DS_Store
 /.claude

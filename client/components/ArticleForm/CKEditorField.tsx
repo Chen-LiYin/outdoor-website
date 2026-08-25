@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import MarkdownIt from "markdown-it";
+import { uploadImage } from "../../lib/api";
 import {
   ClassicEditor,
   Essentials,
@@ -30,7 +31,6 @@ import {
   ImageResize,
   ImageSizeAttributes,
   ImageTextAlternative,
-  Base64UploadAdapter,
   MediaEmbed,
   AutoMediaEmbed,
   HtmlEmbed,
@@ -49,7 +49,27 @@ function aiMarkdownToHtml(markdown: string) {
   return mdParser.render(markdown);
 }
 
-export default function CKEditorField({ onChange }) {
+// 圖片上傳改走真正的 /api/uploads/image，文章內容只存網址，
+// 不要用 Base64UploadAdapter 把整張圖編碼塞進 content（會讓文章 JSON 大到被後端 413 擋掉）
+class ServerUploadAdapter {
+  loader: any;
+  constructor(loader: any) {
+    this.loader = loader;
+  }
+  async upload() {
+    const file = await this.loader.file;
+    const url = await uploadImage(file);
+    return { default: url };
+  }
+  abort() {}
+}
+
+function ServerUploadAdapterPlugin(editor: any) {
+  editor.plugins.get("FileRepository").createUploadAdapter = (loader: any) =>
+    new ServerUploadAdapter(loader);
+}
+
+export default function CKEditorField({ onChange, initialData }) {
   const editorRef = useRef<any>(null);
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
@@ -126,6 +146,7 @@ export default function CKEditorField({ onChange }) {
 
       <CKEditor
         editor={ClassicEditor}
+        data={initialData ?? ""}
         onReady={(editor) => {
           editorRef.current = editor;
         }}
@@ -159,7 +180,7 @@ export default function CKEditorField({ onChange }) {
             ImageResize,
             ImageSizeAttributes,
             ImageTextAlternative,
-            Base64UploadAdapter,
+            ServerUploadAdapterPlugin,
             MediaEmbed,
             AutoMediaEmbed,
             HtmlEmbed,
@@ -235,6 +256,10 @@ export default function CKEditorField({ onChange }) {
               options: ["alignLeft", "alignRight"],
             },
             resizeUnit: "px",
+            upload: {
+              // CKEditor 預設只認 jpeg/png/gif/bmp/webp/tiff，iPhone 拍照的 .heic/.heif 要另外加進白名單才選得到
+              types: ["jpeg", "png", "gif", "bmp", "webp", "tiff", "heic", "heif"],
+            },
           },
         }}
         onChange={(_event, editor) => {
