@@ -50,7 +50,7 @@ This document is written by 陳俐吟 [@Chen-LiYin](https://github.com/Chen-LiYi
 - 文章模組
   - 新增文章
     - 可以圖文並茂，並可以註解圖片內容
-    - 使用hackMD方式寫文章
+    - 使用ckeditor5方式寫文章
   - 修改文章
   - 刪除文章
   - 目錄模組(可以增加SEO)
@@ -63,7 +63,7 @@ This document is written by 陳俐吟 [@Chen-LiYin](https://github.com/Chen-LiYi
 - 地圖模組
   - 可以連動從去過的登山路線
   - 地圖分層(古道類、百岳類、魯地圖、中級山類簡介)
-- 後台模組(可以新增文章)
+- 後台模組(可以新增文章、新增影片連結等)
 
 <p align="right"><a href="#readme-top">back to top</a></p>
 
@@ -92,7 +92,6 @@ This document is written by 陳俐吟 [@Chen-LiYin](https://github.com/Chen-LiYi
       <p align="right"><a href="#readme-top">back to top</a></p>
 
    ### 執行網頁
-
    1. 要先切到當前的資料夾
 
    ```sh
