@@ -40,7 +40,7 @@ export default function Nav() {
   };
 
   return (
-    <div className="flex">
+    <div className="flex sticky top-0 z-50 shadow-sm">
       <nav className="bg-white  border-gray-200  w-full mx-auto">
         <div
           className={`flex flex-wrap mx-2 py-3 items-center  ${isMobileView ? "justify-end" : " justify-center"}`}
