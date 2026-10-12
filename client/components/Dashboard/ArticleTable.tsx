@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
-import { useRouter } from "next/router";
-import { getArticles, deleteArticle, Article } from "../../lib/api";
-import { tagLabel } from "../../lib/tags";
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
+import { getArticles, deleteArticle, Article } from '../../lib/api';
+import { tagLabel } from '../../lib/tags';
+import Image from 'next/image';
 
 export default function ArticleTable() {
   const router = useRouter();
@@ -24,7 +25,7 @@ export default function ArticleTable() {
   }, []);
 
   const handleDelete = async (id: string) => {
-    if (!confirm("確定要刪除這篇文章嗎？")) return;
+    if (!confirm('確定要刪除這篇文章嗎？')) return;
     await deleteArticle(id);
     loadArticles();
   };
@@ -165,11 +166,11 @@ export default function ArticleTable() {
                 </thead>
                 <tbody>
                   {loading && (
-                    <tr>
-                      <td colSpan={7} className="px-2 py-6 text-gray-500">
-                        載入中…
-                      </td>
-                    </tr>
+                    <Image
+                      src={require('../../public/loading.gif')}
+                      alt="loading"
+                      width={250}
+                    ></Image>
                   )}
                   {!loading && TableData.length === 0 && (
                     <tr>
@@ -181,7 +182,9 @@ export default function ArticleTable() {
                   {TableData.map((article) => (
                     <tr
                       key={article._id}
-                      onClick={() => router.push(`/ArticleDetail/${article._id}`)}
+                      onClick={() =>
+                        router.push(`/ArticleDetail/${article._id}`)
+                      }
                       className="border-b hover:bg-slate-50 cursor-pointer"
                     >
                       <th
@@ -191,19 +194,21 @@ export default function ArticleTable() {
                         {article.title}
                       </th>
                       <td className="px-1 py-3">
-                        {new Date(article.start_date).toLocaleDateString("zh-TW")}
+                        {new Date(article.start_date).toLocaleDateString(
+                          'zh-TW',
+                        )}
                       </td>
                       <td className="px-1 py-3">
-                        {new Date(article.end_date).toLocaleDateString("zh-TW")}
+                        {new Date(article.end_date).toLocaleDateString('zh-TW')}
                       </td>
                       <td className="px-2 py-3 max-w-[12rem] truncate">
                         {article.summary}
                       </td>
                       <td className="px-2 py-3">
-                        {article.tags.map((t) => tagLabel(t)).join("、")}
+                        {article.tags.map((t) => tagLabel(t)).join('、')}
                       </td>
                       <td className="px-2 py-3">
-                        {article.status === "draft" ? "草稿" : "已發布"}
+                        {article.status === 'draft' ? '草稿' : '已發布'}
                       </td>
                       <td
                         className="px-2 py-3 whitespace-nowrap"
@@ -235,7 +240,7 @@ export default function ArticleTable() {
               aria-label="Table navigation"
             >
               <span className="text-sm font-normal text-gray-500 ">
-                Total{" "}
+                Total{' '}
                 <span className="font-semibold text-gray-900 ">
                   {totalItems}
                 </span>
@@ -268,8 +273,8 @@ export default function ArticleTable() {
                       onClick={() => handlePageChange(index + 1)}
                       className={`flex items-center justify-center text-sm py-2 px-3 leading-tight ${
                         currentPage === index + 1
-                          ? "text-gray-600 bg-gray-50 border border-gray-300 hover:bg-gray-100 hover:text-gray-700"
-                          : "text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700"
+                          ? 'text-gray-600 bg-gray-50 border border-gray-300 hover:bg-gray-100 hover:text-gray-700'
+                          : 'text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700'
                       }`}
                     >
                       {index + 1}

@@ -5,6 +5,7 @@ import DiaryCard from '../../components/DiaryCard';
 import { getArticle, getRelatedArticles, Article } from '../../lib/api';
 import { tagLabel } from '../../lib/tags';
 import 'ckeditor5/ckeditor5-content.css';
+import Image from 'next/image';
 
 interface TocItem {
   id: string;
@@ -64,7 +65,15 @@ export default function ArticleDetail() {
   }
 
   if (!article) {
-    return <p className="text-center text-gray-500 mt-10">載入中…</p>;
+    return (
+      <div className="flex justify-center text-gray-500 mt-10">
+        <Image
+          src={require('../../public/loading.gif')}
+          alt="loading"
+          width={250}
+        />
+      </div>
+    );
   }
 
   return (
@@ -112,7 +121,7 @@ export default function ArticleDetail() {
 
           {toc.length > 0 && (
             <aside className="lg:w-56 shrink-0">
-              <div className="lg:sticky lg:top-6">
+              <div className="lg:sticky lg:top-24">
                 <p className="font-semibold text-gray-900 mb-2">目錄</p>
                 <ul className="space-y-1 text-sm text-gray-600">
                   {toc.map((item) => (

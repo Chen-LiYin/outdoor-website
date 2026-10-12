@@ -1,14 +1,15 @@
-import { useEffect, useState } from "react";
-import DiaryCard from "../../components/DiaryCard";
-import { getArticles, Article } from "../../lib/api";
+import { useEffect, useState } from 'react';
+import DiaryCard from '../../components/DiaryCard';
+import { getArticles, Article } from '../../lib/api';
+import Image from 'next/image';
 
 export default function DiaryPage() {
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    getArticles({ status: "published", tag: "diary" })
+    getArticles({ status: 'published', tag: 'diary' })
       .then(setArticles)
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
@@ -21,7 +22,15 @@ export default function DiaryPage() {
           日常隨筆
         </p>
       </div>
-      {loading && <p className="text-center text-gray-500">載入中…</p>}
+      {loading && (
+        <div className="text-center text-gray-500 mt-10">
+          <Image
+            src={require('../../public/loading.gif')}
+            alt="loading"
+            width={250}
+          />
+        </div>
+      )}
       {error && <p className="text-center text-red-600">{error}</p>}
       {!loading && !error && articles.length === 0 && (
         <p className="text-center text-gray-500">還沒有文章</p>
@@ -35,7 +44,7 @@ export default function DiaryPage() {
             summary={article.summary}
             image={article.image}
             tags={article.tags}
-            date={new Date(article.start_date).toLocaleDateString("zh-TW")}
+            date={new Date(article.start_date).toLocaleDateString('zh-TW')}
           />
         ))}
       </div>
