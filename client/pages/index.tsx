@@ -3,9 +3,24 @@ import Footer from '../components/Footer';
 import Carousel from '../components/Carousel';
 import YoutubeEmbed from '../components/YoutuberEmbed';
 import Calender from '../components/Calender';
-import { NextPage } from 'next';
+import type { GetServerSideProps } from 'next';
+import { getArticles, Article } from '../lib/api';
 
-const Home: NextPage = () => {
+interface HomeProps {
+  carouselArticles: Article[];
+}
+
+const CAROUSEL_COUNT = 5;
+
+// 在伺服器端抓最新的文章給輪播，搜尋引擎也看得到首頁的文章標題和連結
+export const getServerSideProps: GetServerSideProps<HomeProps> = async () => {
+  const articles = await getArticles({ status: 'published' }).catch(
+    () => [] as Article[],
+  );
+  return { props: { carouselArticles: articles.slice(0, CAROUSEL_COUNT) } };
+};
+
+const Home = ({ carouselArticles }: HomeProps) => {
   const youtubeVideoUrl =
     'https://www.youtube.com/embed/GTBu66TTJ7Y?si=TzB3FJo8DxaOObJx&amp;start=1';
 
@@ -21,7 +36,7 @@ const Home: NextPage = () => {
           <title>Jerry's Diary - 登山戶外旅遊紀錄</title>
         </Head>
         <div className="flex  items-center ">
-          <Carousel autoSlide={true} />
+          <Carousel slides={carouselArticles} autoSlide={true} />
         </div>
         <div className=" bg-gray-200 h-[2px] mt-8 rounded-md"></div>
         <div className="   pt-4 flex-col  mt-6">
