@@ -1,20 +1,44 @@
 import React from "react";
+import { Article } from "../../lib/api";
+import { tagLabel } from "../../lib/tags";
 
-const MapSidebar = ({ routes, onSelectRoute }) => {
+interface MapSidebarProps {
+  groups: Record<string, Article[]>;
+  selectedId?: string;
+  onSelectRoute: (article: Article) => void;
+}
+
+const MapSidebar = ({ groups, selectedId, onSelectRoute }: MapSidebarProps) => {
+  const tags = Object.keys(groups);
+
   return (
-    <div className="w-full md:w-64 bg-gray-100 md:h-screen shadow-md p-4 rounded-md">
-      <h2 className="text-lg font-semibold">路線 gpx</h2>
-      <ul className="mt-2 rounded-md">
-        {routes.map((route) => (
-          <li
-            key={route}
-            className="cursor-pointer p-2 hover:bg-gray-200 rounded-md"
-            onClick={() => onSelectRoute(route)}
-          >
-            {route}
-          </li>
-        ))}
-      </ul>
+    <div className="w-full md:w-64 bg-gray-100 md:h-screen shadow-md p-4 rounded-md overflow-y-auto">
+      <h2 className="text-lg font-semibold mb-2">山行路線</h2>
+      {tags.length === 0 && (
+        <p className="text-sm text-gray-500">還沒有帶 GPX 軌跡的文章</p>
+      )}
+      {tags.map((tag) => (
+        <div key={tag} className="mb-4">
+          <p className="text-sm font-semibold text-[#ad864c] mb-1">
+            {tagLabel(tag)}
+          </p>
+          <ul className="rounded-md">
+            {groups[tag].map((article) => (
+              <li
+                key={article._id}
+                className={`cursor-pointer p-2 rounded-md text-sm ${
+                  selectedId === article._id
+                    ? "bg-[#fff6e8] text-[#ad864c] font-semibold"
+                    : "hover:bg-gray-200"
+                }`}
+                onClick={() => onSelectRoute(article)}
+              >
+                {article.title}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   );
 };

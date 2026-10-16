@@ -1,16 +1,45 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
 import MapSidebar from "../../components/MapPage/MapSideBar";
+import { getArticles, Article } from "../../lib/api";
+import { SelectedRoute } from "../../components/MapPage/GPXLayer";
 
 const Map = dynamic(() => import("../../components/MapPage/Map"), {
   loading: () => <p>A map is loading</p>,
   ssr: false,
 });
-export default function MapPage() {
-  const [selectedRoute, setSelectedRoute] = useState(`/data/route.gpx`);
-  const routes = ["高領古道", "戒茂司上嘉明湖", "翠峰湖"];
 
+export default function MapPage() {
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [selectedRoute, setSelectedRoute] = useState<SelectedRoute | null>(null);
   const [isSidebarVisible, setIsSidebarVisible] = useState(true);
+
+  useEffect(() => {
+    getArticles({ status: "published" })
+      .then((all) => all.filter((a) => a.gpx_file))
+      .then(setArticles)
+      .catch(() => {});
+  }, []);
+
+  const groups = useMemo(() => {
+    const map: Record<string, Article[]> = {};
+    articles.forEach((article) => {
+      const tags = article.tags.length ? article.tags : ["其他"];
+      tags.forEach((tag) => {
+        if (!map[tag]) map[tag] = [];
+        map[tag].push(article);
+      });
+    });
+    return map;
+  }, [articles]);
+
+  const handleSelectRoute = (article: Article) => {
+    setSelectedRoute({
+      url: article.gpx_file!,
+      articleId: article._id,
+      title: article.title,
+    });
+  };
 
   useEffect(() => {
     const handleResize = () => {
@@ -70,7 +99,11 @@ export default function MapPage() {
           } md:translate-y-0 md:max-h-full overflow-y-scroll md:overflow-y-auto`}
         >
           {isSidebarVisible && (
-            <MapSidebar routes={routes} onSelectRoute={setSelectedRoute} />
+            <MapSidebar
+              groups={groups}
+              selectedId={selectedRoute?.articleId}
+              onSelectRoute={handleSelectRoute}
+            />
           )}
         </div>
         <div className={`flex-1 mt-2`}>
