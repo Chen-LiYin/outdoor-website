@@ -17,7 +17,7 @@ export default function DiaryPage() {
 
   return (
     <div className="mx-20">
-      <div className="justify-center mt-4 mb-3 items-center">
+      <div className="flex justify-center mt-4 mb-3 items-center">
         <p className="text-center text-xl m-2 border-b p-2 border-gray-900/10">
           日常隨筆
         </p>
