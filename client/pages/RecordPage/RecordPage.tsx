@@ -1,38 +1,40 @@
-import { useEffect, useState } from 'react';
+import type { GetServerSideProps } from 'next';
+import Head from 'next/head';
 import DiaryCard from '../../components/DiaryCard';
 import { getArticles, Article } from '../../lib/api';
-import Image from 'next/image';
+import { SITE_NAME } from '../../lib/seo';
 
-export default function RecordPage() {
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+interface RecordPageProps {
+  articles: Article[];
+  error: string;
+}
 
-  useEffect(() => {
-    getArticles({ status: 'published' })
-      .then((all) => setArticles(all.filter((a) => !a.tags.includes('diary'))))
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, []);
+// 在伺服器端先抓好文章列表，搜尋引擎才看得到每篇文章的標題、摘要和連結
+export const getServerSideProps: GetServerSideProps<RecordPageProps> = async () => {
+  try {
+    const all = await getArticles({ status: 'published' });
+    return { props: { articles: all.filter((a) => !a.tags.includes('diary')), error: '' } };
+  } catch (err) {
+    return { props: { articles: [], error: (err as Error).message } };
+  }
+};
 
+export default function RecordPage({ articles, error }: RecordPageProps) {
   return (
     <div className="mx-20">
+      <Head>
+        <title key="title">{`山行日誌｜${SITE_NAME}`}</title>
+        <meta key="description" name="description" content="登山、健行、溯溪等山行紀錄，包含路線、行程與心得分享" />
+        <meta key="og:title" property="og:title" content={`山行日誌｜${SITE_NAME}`} />
+        <meta key="og:description" property="og:description" content="登山、健行、溯溪等山行紀錄，包含路線、行程與心得分享" />
+      </Head>
       <div className="justify-center mt-4 mb-3 items-center">
-        <p className="text-center text-xl m-2 border-b p-2 border-gray-900/10">
+        <h1 className="text-center text-xl m-2 border-b p-2 border-gray-900/10">
           山行日誌
-        </p>
+        </h1>
       </div>
-      {loading && (
-        <div className="flex justify-center text-gray-500 mt-10">
-          <Image
-            src={require('../../public/loading.gif')}
-            alt="loading"
-            width={250}
-          />
-        </div>
-      )}
       {error && <p className="text-center text-red-600">{error}</p>}
-      {!loading && !error && articles.length === 0 && (
+      {!error && articles.length === 0 && (
         <p className="text-center text-gray-500">還沒有文章</p>
       )}
       <div className="grid md:grid-cols-3 gap-2 grid-cols-1">

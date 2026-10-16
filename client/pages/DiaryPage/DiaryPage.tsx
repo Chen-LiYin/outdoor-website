@@ -1,38 +1,40 @@
-import { useEffect, useState } from 'react';
+import type { GetServerSideProps } from 'next';
+import Head from 'next/head';
 import DiaryCard from '../../components/DiaryCard';
 import { getArticles, Article } from '../../lib/api';
-import Image from 'next/image';
+import { SITE_NAME } from '../../lib/seo';
 
-export default function DiaryPage() {
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+interface DiaryPageProps {
+  articles: Article[];
+  error: string;
+}
 
-  useEffect(() => {
-    getArticles({ status: 'published', tag: 'diary' })
-      .then(setArticles)
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, []);
+// 在伺服器端先抓好文章列表，搜尋引擎才看得到每篇文章的標題、摘要和連結
+export const getServerSideProps: GetServerSideProps<DiaryPageProps> = async () => {
+  try {
+    const all = await getArticles({ status: 'published', tag: 'diary' });
+    return { props: { articles: all, error: '' } };
+  } catch (err) {
+    return { props: { articles: [], error: (err as Error).message } };
+  }
+};
 
+export default function DiaryPage({ articles, error }: DiaryPageProps) {
   return (
     <div className="mx-20">
+      <Head>
+        <title key="title">{`日常隨筆｜${SITE_NAME}`}</title>
+        <meta key="description" name="description" content="山行之外的日常生活隨筆與心情記錄" />
+        <meta key="og:title" property="og:title" content={`日常隨筆｜${SITE_NAME}`} />
+        <meta key="og:description" property="og:description" content="山行之外的日常生活隨筆與心情記錄" />
+      </Head>
       <div className="flex justify-center mt-4 mb-3 items-center">
-        <p className="text-center text-xl m-2 border-b p-2 border-gray-900/10">
+        <h1 className="text-center text-xl m-2 border-b p-2 border-gray-900/10">
           日常隨筆
-        </p>
+        </h1>
       </div>
-      {loading && (
-        <div className="flex justify-center text-gray-500 mt-10">
-          <Image
-            src={require('../../public/loading.gif')}
-            alt="loading"
-            width={250}
-          />
-        </div>
-      )}
       {error && <p className="text-center text-red-600">{error}</p>}
-      {!loading && !error && articles.length === 0 && (
+      {!error && articles.length === 0 && (
         <p className="text-center text-gray-500">還沒有文章</p>
       )}
       <div className="grid md:grid-cols-3 gap-2 grid-cols-1">

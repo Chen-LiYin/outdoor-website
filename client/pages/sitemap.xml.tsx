@@ -1,0 +1,43 @@
+import type { GetServerSideProps } from 'next';
+import { getArticles } from '../lib/api';
+import { absoluteUrl } from '../lib/seo';
+
+const STATIC_PATHS = [
+  '/',
+  '/RecordPage/RecordPage',
+  '/DiaryPage/DiaryPage',
+  '/MapPage/MapPage',
+  '/VedioPage/VedioPage',
+  '/PhotoPage/PhotoPage',
+  '/QAPage/QAPage',
+];
+
+function urlEntry(path: string, lastmod?: string): string {
+  return `  <url>\n    <loc>${absoluteUrl(path)}</loc>${
+    lastmod ? `\n    <lastmod>${new Date(lastmod).toISOString()}</lastmod>` : ''
+  }\n  </url>`;
+}
+
+// 每次請求 /sitemap.xml 時即時從後端抓已發布的文章，新文章不用手動更新 sitemap
+export const getServerSideProps: GetServerSideProps = async ({ res }) => {
+  const articles = await getArticles({ status: 'published' }).catch(() => []);
+
+  const xml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...STATIC_PATHS.map((path) => urlEntry(path)),
+    ...articles.map((a) => urlEntry(`/ArticleDetail/${a._id}`, a.updatedAt)),
+    '</urlset>',
+  ].join('\n');
+
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate');
+  res.write(xml);
+  res.end();
+
+  return { props: {} };
+};
+
+export default function Sitemap() {
+  return null;
+}

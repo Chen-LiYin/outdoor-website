@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/router';
+import type { GetServerSideProps } from 'next';
 import Head from 'next/head';
 import DiaryCard from '../../components/DiaryCard';
 import { getArticle, getRelatedArticles, Article } from '../../lib/api';
 import { tagLabel } from '../../lib/tags';
+import { SITE_NAME, absoluteUrl } from '../../lib/seo';
 import 'ckeditor5/ckeditor5-content.css';
-import Image from 'next/image';
 
 interface TocItem {
   id: string;
@@ -13,78 +12,97 @@ interface TocItem {
   level: number;
 }
 
-function addHeadingIds(html: string): { html: string; toc: TocItem[] } {
-  if (typeof window === 'undefined') return { html, toc: [] };
-
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(html, 'text/html');
-  const headings = doc.querySelectorAll('h1, h2, h3');
-  const toc: TocItem[] = [];
-
-  headings.forEach((heading, index) => {
-    const id = `heading-${index}`;
-    heading.id = id;
-    toc.push({
-      id,
-      text: heading.textContent ?? '',
-      level: Number(heading.tagName.substring(1)),
-    });
-  });
-
-  return { html: doc.body.innerHTML, toc };
+interface ArticleDetailProps {
+  article: Article;
+  related: Article[];
+  contentHtml: string;
+  toc: TocItem[];
 }
 
-export default function ArticleDetail() {
-  const router = useRouter();
-  const id = typeof router.query.id === 'string' ? router.query.id : null;
+function decodeEntities(text: string): string {
+  return text
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&');
+}
 
-  const [article, setArticle] = useState<Article | null>(null);
-  const [related, setRelated] = useState<Article[]>([]);
-  const [toc, setToc] = useState<TocItem[]>([]);
-  const [contentHtml, setContentHtml] = useState('');
-  const [error, setError] = useState('');
+// 在伺服器端跑，沒有 DOMParser 可用，所以用正規表示式幫 h1~h3 加上 id 並產生目錄
+function addHeadingIds(html: string): { html: string; toc: TocItem[] } {
+  const toc: TocItem[] = [];
 
-  useEffect(() => {
-    if (!id) return;
-    getArticle(id)
-      .then((data) => {
-        setArticle(data);
-        const { html, toc: parsedToc } = addHeadingIds(data.content);
-        setContentHtml(html);
-        setToc(parsedToc);
-      })
-      .catch((err) => setError(err.message));
+  const result = html.replace(
+    /<h([1-3])(\s[^>]*)?>([\s\S]*?)<\/h\1>/gi,
+    (_match, level: string, attrs = '', inner: string) => {
+      const id = `heading-${toc.length}`;
+      toc.push({
+        id,
+        text: decodeEntities(inner.replace(/<[^>]+>/g, '')).trim(),
+        level: Number(level),
+      });
+      const cleanAttrs = attrs.replace(/\sid\s*=\s*("[^"]*"|'[^']*')/i, '');
+      return `<h${level} id="${id}"${cleanAttrs}>${inner}</h${level}>`;
+    },
+  );
 
-    getRelatedArticles(id)
-      .then(setRelated)
-      .catch(() => {});
-  }, [id]);
+  return { html: result, toc };
+}
 
-  if (error) {
-    return <p className="text-center text-red-600 mt-10">{error}</p>;
+// 在伺服器端先把文章抓好再輸出 HTML，搜尋引擎和 FB / LINE 的分享預覽才看得到內文和 meta
+export const getServerSideProps: GetServerSideProps<ArticleDetailProps> = async ({
+  params,
+}) => {
+  const id = params?.id;
+  if (typeof id !== 'string') return { notFound: true };
+
+  let article: Article;
+  try {
+    article = await getArticle(id);
+  } catch {
+    return { notFound: true };
   }
 
-  if (!article) {
-    return (
-      <div className="flex justify-center text-gray-500 mt-10">
-        <Image
-          src={require('../../public/loading.gif')}
-          alt="loading"
-          width={250}
-        />
-      </div>
-    );
-  }
+  const related = await getRelatedArticles(id).catch(() => [] as Article[]);
+  const { html, toc } = addHeadingIds(article.content);
+
+  return { props: { article, related, contentHtml: html, toc } };
+};
+
+export default function ArticleDetail({
+  article,
+  related,
+  contentHtml,
+  toc,
+}: ArticleDetailProps) {
+  const pageTitle = `${article.title}｜${SITE_NAME}`;
 
   return (
     <>
       <Head>
-        <title>{article.title}｜Jerry's Diary</title>
-        <meta name="description" content={article.summary} />
-        <meta property="og:title" content={article.title} />
-        <meta property="og:description" content={article.summary} />
-        <meta property="og:image" content={article.image} />
-        <meta property="og:type" content="article" />
+        <title key="title">{pageTitle}</title>
+        <meta key="description" name="description" content={article.summary} />
+        <meta key="og:type" property="og:type" content="article" />
+        <meta key="og:title" property="og:title" content={pageTitle} />
+        <meta
+          key="og:description"
+          property="og:description"
+          content={article.summary}
+        />
+        <meta
+          key="og:image"
+          property="og:image"
+          content={absoluteUrl(article.image)}
+        />
+        <meta
+          property="article:published_time"
+          content={new Date(article.start_date).toISOString()}
+        />
+        {/* 草稿不該被搜尋引擎收錄 */}
+        {article.status === 'draft' && (
+          <meta key="robots" name="robots" content="noindex, nofollow" />
+        )}
       </Head>
 
       <div className="mx-6 mt-6 mx-auto lg:w-[1000px] md:w-[800px]">

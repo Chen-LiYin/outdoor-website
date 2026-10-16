@@ -1,36 +1,19 @@
 import Document, { Head, Html, Main, NextScript } from 'next/document';
 
+// 只放全站固定不變的東西；title、description、og 這類每頁不同的 meta 放在 _app.tsx 的 next/head，
+// 頁面才能用相同的 key 覆蓋掉預設值（_document 裡的 meta 無法被頁面覆蓋）
 class MyDocument extends Document {
   render() {
-    let description = "Jerry's Diary — 分享登山、戶外活動的旅程紀錄與資訊";
-    let ogimage = '/smalllogo.png';
-    let sitename = "Jerry's Diary — 分享登山、戶外活動的旅程紀錄與資訊";
-    let title = "Jerry's Diary — 登山、戶外活動的旅程紀錄";
-
     return (
-      <Html lang="en">
+      <Html lang="zh-Hant-TW">
         <Head>
           <link rel="icon" href="/smalllogo.svg" />
-          <meta name="description" content={description} />
-          <meta property="og:site_name" content={sitename} />
-          <meta property="og:description" content={description} />
-          <meta property="og:title" content={title} />
-          <meta name="twitter:card" content="summary_large_image" />
-          <meta name="twitter:title" content={title} />
-          <meta name="twitter:description" content={description} />
-          <meta property="og:image" content={ogimage} />
-          <meta name="twitter:image" content={ogimage} />
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" />
           <link
             href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&display=swap"
             rel="stylesheet"
           ></link>
-          {/* <!-- 在你的 public/index.html 或 src/App.js 中添加 --> */}
-          <script
-            src="https://cdn.jsdelivr.net/npm/publicalbum@latest/embed-ui.min.js"
-            async
-          ></script>
         </Head>
         <body className=" text-black">
           <Main />
