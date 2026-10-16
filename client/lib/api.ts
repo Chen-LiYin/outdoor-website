@@ -86,3 +86,33 @@ async function uploadFile(file: File, endpoint: string): Promise<string> {
 
 export const uploadImage = (file: File) => uploadFile(file, "image");
 export const uploadGpx = (file: File) => uploadFile(file, "gpx");
+
+export interface Tag {
+  _id: string;
+  value: string;
+  label: string;
+  color: string;
+  order: number;
+  articleCount: number;
+  // 網站頁面會用到的標籤（例如日常隨筆頁的 diary），不能刪除
+  protected: boolean;
+}
+
+export interface TagPayload {
+  label: string;
+  color: string;
+}
+
+export const getTags = () => apiRequest<Tag[]>("/api/tags");
+
+export const createTag = (payload: TagPayload) =>
+  apiRequest<Tag>("/api/tags", { method: "POST", body: payload });
+
+export const updateTag = (id: string, payload: TagPayload) =>
+  apiRequest<Tag>(`/api/tags/${id}`, { method: "PATCH", body: payload });
+
+export const deleteTag = (id: string) =>
+  apiRequest<void>(`/api/tags/${id}`, { method: "DELETE" });
+
+export const reorderTags = (ids: string[]) =>
+  apiRequest<void>("/api/tags/order", { method: "PUT", body: { ids } });

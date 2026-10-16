@@ -1,21 +1,25 @@
 import type { GetServerSideProps } from 'next';
 import Head from 'next/head';
 import DiaryCard from '../../components/DiaryCard';
-import { getArticles, Article } from '../../lib/api';
+import { getArticles, getTags, Article, Tag } from '../../lib/api';
 import { SITE_NAME } from '../../lib/seo';
 
 interface DiaryPageProps {
   articles: Article[];
   error: string;
+  tags: Tag[];
 }
 
 // 在伺服器端先抓好文章列表，搜尋引擎才看得到每篇文章的標題、摘要和連結
 export const getServerSideProps: GetServerSideProps<DiaryPageProps> = async () => {
   try {
-    const all = await getArticles({ status: 'published', tag: 'diary' });
-    return { props: { articles: all, error: '' } };
+    const [all, tags] = await Promise.all([
+      getArticles({ status: 'published', tag: 'diary' }),
+      getTags().catch(() => [] as Tag[]),
+    ]);
+    return { props: { articles: all, error: '', tags } };
   } catch (err) {
-    return { props: { articles: [], error: (err as Error).message } };
+    return { props: { articles: [], error: (err as Error).message, tags: [] } };
   }
 };
 

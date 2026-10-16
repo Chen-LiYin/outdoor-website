@@ -6,6 +6,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import BackToTop from "../components/BackToTop";
 import { MobileProvider } from "../src/MobileContext";
+import { TagsProvider } from "../lib/tags";
 import { useRouter } from "next/router";
 import Head from "next/head";
 import {
@@ -42,13 +43,15 @@ export default function MyApp({ Component, pageProps }) {
         {isDashboard && <meta key="robots" name="robots" content="noindex, nofollow" />}
       </Head>
       <MobileProvider>
-        <Header />
-        {/* Conditionally render the Nav component */}
-        {!isDashboard && <Nav />}
-        <Component {...pageProps} />
-        {/* Footer */}
-        {!isDashboard && <Footer />}
-        {!isDashboard && <BackToTop />}
+        <TagsProvider initialTags={pageProps.tags}>
+          <Header />
+          {/* Conditionally render the Nav component */}
+          {!isDashboard && <Nav />}
+          <Component {...pageProps} />
+          {/* Footer */}
+          {!isDashboard && <Footer />}
+          {!isDashboard && <BackToTop />}
+        </TagsProvider>
       </MobileProvider>
     </div>
   );

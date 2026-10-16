@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { tagLabel } from "../lib/tags";
+import { TagChip } from "../lib/tags";
 
 export default function DiaryCard({ id, title, summary, date, image, tags = [] }) {
   return (
@@ -17,12 +17,7 @@ export default function DiaryCard({ id, title, summary, date, image, tags = [] }
           </p>
           <div className="mt-4 flex gap-2 flex-wrap">
             {tags.map((tag) => (
-              <span
-                key={tag}
-                className="inline-flex items-center gap-1 rounded-full bg-[#fff6e8] px-2 py-1 text-xs font-semibold text-[#ad864c]"
-              >
-                {tagLabel(tag)}
-              </span>
+              <TagChip key={tag} value={tag} />
             ))}
           </div>
         </div>

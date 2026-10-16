@@ -1,6 +1,6 @@
 import React from "react";
 import { Article } from "../../lib/api";
-import { tagLabel } from "../../lib/tags";
+import { useTags } from "../../lib/tags";
 
 interface MapSidebarProps {
   groups: Record<string, Article[]>;
@@ -9,7 +9,13 @@ interface MapSidebarProps {
 }
 
 const MapSidebar = ({ groups, selectedId, onSelectRoute }: MapSidebarProps) => {
-  const tags = Object.keys(groups);
+  const { tags: allTags, tagLabel } = useTags();
+  // 依後台設定的標籤順序排列，沒有對應標籤的（例如「其他」）排最後
+  const orderOf = (value: string) => {
+    const index = allTags.findIndex((t) => t.value === value);
+    return index === -1 ? Infinity : index;
+  };
+  const tags = Object.keys(groups).sort((a, b) => orderOf(a) - orderOf(b));
 
   return (
     <div className="w-full md:w-64 bg-gray-100 md:h-screen shadow-md p-4 rounded-md overflow-y-auto">

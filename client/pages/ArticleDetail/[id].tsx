@@ -1,8 +1,14 @@
 import type { GetServerSideProps } from 'next';
 import Head from 'next/head';
 import DiaryCard from '../../components/DiaryCard';
-import { getArticle, getRelatedArticles, Article } from '../../lib/api';
-import { tagLabel } from '../../lib/tags';
+import {
+  getArticle,
+  getRelatedArticles,
+  getTags,
+  Article,
+  Tag,
+} from '../../lib/api';
+import { TagChip } from '../../lib/tags';
 import { SITE_NAME, absoluteUrl } from '../../lib/seo';
 import 'ckeditor5/ckeditor5-content.css';
 
@@ -17,6 +23,7 @@ interface ArticleDetailProps {
   related: Article[];
   contentHtml: string;
   toc: TocItem[];
+  tags: Tag[];
 }
 
 function decodeEntities(text: string): string {
@@ -64,10 +71,13 @@ export const getServerSideProps: GetServerSideProps<ArticleDetailProps> = async 
     return { notFound: true };
   }
 
-  const related = await getRelatedArticles(id).catch(() => [] as Article[]);
+  const [related, tags] = await Promise.all([
+    getRelatedArticles(id).catch(() => [] as Article[]),
+    getTags().catch(() => [] as Tag[]),
+  ]);
   const { html, toc } = addHeadingIds(article.content);
 
-  return { props: { article, related, contentHtml: html, toc } };
+  return { props: { article, related, contentHtml: html, toc, tags } };
 };
 
 export default function ArticleDetail({
@@ -122,12 +132,7 @@ export default function ArticleDetail({
         </div>
         <div className="mt-2 flex gap-2 flex-wrap">
           {article.tags.map((tag) => (
-            <span
-              key={tag}
-              className="inline-flex items-center gap-1 rounded-full bg-[#fff6e8] px-2 py-1 text-xs font-semibold text-[#ad864c]"
-            >
-              {tagLabel(tag)}
-            </span>
+            <TagChip key={tag} value={tag} />
           ))}
         </div>
 

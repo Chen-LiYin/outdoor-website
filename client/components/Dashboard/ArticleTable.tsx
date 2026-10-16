@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { getArticles, deleteArticle, Article } from '../../lib/api';
-import { tagLabel } from '../../lib/tags';
+import { useTags } from '../../lib/tags';
 import Image from 'next/image';
 
 export default function ArticleTable() {
   const router = useRouter();
+  const { tagLabel } = useTags();
   const [isActionsDropdownOpen, setIsActionsDropdownOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [TableData, setTableData] = useState<Article[]>([]);

@@ -10,7 +10,7 @@ import { IoReturnUpBackOutline } from "react-icons/io5";
 import Select, { StylesConfig } from "react-select";
 import chroma from "chroma-js";
 import { ColourOption } from "../../public/data/color";
-import { tagOptions } from "../../lib/tags";
+import { useTags, DEFAULT_TAG_COLOR } from "../../lib/tags";
 import {
   getArticle,
   createArticle,
@@ -89,7 +89,9 @@ export default function ArticleForm() {
 
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
-  const [selectedTags, setSelectedTags] = useState([]);
+  const { tags } = useTags();
+  // 只存選了哪些 value；label / 顏色從標籤清單即時對應，標籤比文章晚載入也會顯示正確名稱
+  const [selectedTagValues, setSelectedTagValues] = useState<string[]>([]);
   const [selectedPhotoFile, setSelectedPhotoFile] = useState(null); // 預覽用網址
   const [photoFile, setPhotoFile] = useState<File | null>(null); // 真正要上傳的檔案
   const [markdownContent, setMarkdownContent] = useState("");
@@ -115,12 +117,7 @@ export default function ArticleForm() {
         setSummary(article.summary);
         setStartDate(new Date(article.start_date));
         setEndDate(new Date(article.end_date));
-        setSelectedTags(
-          article.tags.map((value) => {
-            const option = tagOptions.find((t) => t.value === value);
-            return option ?? { value, label: value, color: "#ad864c" };
-          }),
-        );
+        setSelectedTagValues(article.tags);
         setSelectedPhotoFile(article.image);
         setExistingImage(article.image);
         if (article.gpx_file) {
@@ -164,12 +161,20 @@ export default function ArticleForm() {
     setGpxFile(null);
   };
 
-  //tag options
-  const options = tagOptions;
+  //tag options（在後台「標籤管理」新增的標籤會自動出現在這裡）
+  const options = tags.map(({ value, label, color }) => ({ value, label, color }));
+  const selectedTags = selectedTagValues.map(
+    (value) =>
+      options.find((o) => o.value === value) ?? {
+        value,
+        label: value,
+        color: DEFAULT_TAG_COLOR,
+      },
+  );
 
   //捕獲tag的變化
   const handleTagChange = (selectedOptions) => {
-    setSelectedTags(selectedOptions);
+    setSelectedTagValues(selectedOptions.map((o) => o.value));
   };
   //捕獲內文內容
   const handleMarkdownChange = (content) => {
@@ -205,7 +210,7 @@ export default function ArticleForm() {
         start_date: startDate.toISOString(),
         end_date: endDate.toISOString(),
         image: imageUrl,
-        tags: selectedTags.map((t) => t.value),
+        tags: selectedTagValues,
         gpx_file: gpxUrl,
         content: markdownContent,
         status,

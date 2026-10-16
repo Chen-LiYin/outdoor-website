@@ -4,7 +4,7 @@ import { FaHome } from "react-icons/fa";
 import { MdArticle } from "react-icons/md";
 import { IoMdPhotos } from "react-icons/io";
 import { RxVideo } from "react-icons/rx";
-import { FaQuestionCircle } from "react-icons/fa";
+import { FaQuestionCircle, FaTags } from "react-icons/fa";
 
 export default function Sidebar() {
   const router = useRouter();
@@ -35,6 +35,15 @@ export default function Sidebar() {
               >
                 <MdArticle className="flex-shrink-0 w-5 h-5 text-gray-500 transition duration-75  group-hover:text-gray-900 " />
                 <span className="flex-1 ml-3 whitespace-nowrap">文章管理</span>
+              </a>
+            </li>
+            <li>
+              <a
+                onClick={() => router.push("?tab=標籤管理")}
+                className="flex items-center p-2 focus:bg-gray-200 text-gray-900 rounded-lg  hover:bg-gray-100  group"
+              >
+                <FaTags className="flex-shrink-0 w-5 h-5 text-gray-500 transition duration-75  group-hover:text-gray-900 " />
+                <span className="flex-1 ml-3 whitespace-nowrap">標籤管理</span>
               </a>
             </li>
             <li>
