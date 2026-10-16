@@ -10,6 +10,9 @@ interface RecordPageProps {
   tags: Tag[];
 }
 
+// 日常隨筆、歐洲日誌各有自己的頁面，這裡排除掉
+const OWN_PAGE_TAGS = ['diary', 'europe'];
+
 // 在伺服器端先抓好文章列表，搜尋引擎才看得到每篇文章的標題、摘要和連結
 export const getServerSideProps: GetServerSideProps<RecordPageProps> = async () => {
   try {
@@ -17,7 +20,10 @@ export const getServerSideProps: GetServerSideProps<RecordPageProps> = async () 
       getArticles({ status: 'published' }),
       getTags().catch(() => [] as Tag[]),
     ]);
-    return { props: { articles: all.filter((a) => !a.tags.includes('diary')), error: '', tags } };
+    const articles = all.filter(
+      (a) => !a.tags.some((tag) => OWN_PAGE_TAGS.includes(tag)),
+    );
+    return { props: { articles, error: '', tags } };
   } catch (err) {
     return { props: { articles: [], error: (err as Error).message, tags: [] } };
   }

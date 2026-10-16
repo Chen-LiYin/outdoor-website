@@ -58,7 +58,6 @@ This document is written by 陳俐吟 [@Chen-LiYin](https://github.com/Chen-LiYi
   - 相關文章推薦
   - 留言模組
     - 和信箱連動
-- 相簿模組
 - 影片模組(放YT影片連結)
 - 地圖模組
   - 可以連動從去過的登山路線

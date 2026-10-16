@@ -4,7 +4,6 @@ const cors = require("cors");
 const connectDB = require("./config/db");
 const articleRoutes = require("./routes/ArticleRoutes"); // import the article routes
 const videoRoutes = require("./routes/VideoRoutes");
-const photoRoutes = require("./routes/PhotoRoutes");
 const qaRoutes = require("./routes/QARoutes");
 const uploadRoutes = require("./routes/UploadRoutes");
 const { router: tagRoutes, seedDefaultTags } = require("./routes/TagRoutes");
@@ -25,7 +24,6 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 //Routes
 app.use("/api/articles", articleRoutes);
 app.use("/api/videos", videoRoutes);
-app.use("/api/photos", photoRoutes);
 app.use("/api/qas", qaRoutes);
 app.use("/api/uploads", uploadRoutes);
 app.use("/api/tags", tagRoutes);

@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 
 export default function Nav() {
   const [isNavExpanded, setIsNavExpanded] = useState(false);
-  const [isDropdownExpanded, setIsDropdownExpanded] = useState(false);
   const [isMobileView, setIsMobileView] = useState(false);
   const [isLogin, setIsLogin] = useState(true);
 
@@ -20,24 +19,6 @@ export default function Nav() {
       window.removeEventListener("resize", handleResize);
     };
   }, []);
-
-  const toggleDropdown = () => {
-    if (isMobileView) {
-      setIsDropdownExpanded(!isDropdownExpanded);
-    }
-  };
-
-  const showDropdown = () => {
-    if (!isMobileView) {
-      setIsDropdownExpanded(true);
-    }
-  };
-
-  const hideDropdown = () => {
-    if (!isMobileView) {
-      setIsDropdownExpanded(false);
-    }
-  };
 
   return (
     <div className="flex sticky top-0 z-50 shadow-sm">
@@ -76,74 +57,13 @@ export default function Nav() {
               <li className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100  md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0">
                 <Link href="/">活動總覽</Link>
               </li>
-              <li
-                onMouseEnter={showDropdown}
-                onMouseLeave={hideDropdown}
-                role="button"
-                className="relative"
-              >
-                <button
-                  onClick={toggleDropdown}
-                  className="py-2 px-3 flex items-center justify-between w-full text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:hover:text-[#885f58] md:p-0 md:w-auto"
+              <li>
+                <Link
+                  href="/RecordPage/RecordPage"
+                  className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
                 >
-                  <a href="/RecordPage/RecordPage">山行日誌</a>
-
-                  <svg
-                    className="w-2.5 h-2.5 ms-2.5 m-1"
-                    aria-hidden="true"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 10 6"
-                  >
-                    <path
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="m1 1 4 4 4-4"
-                    />
-                  </svg>
-                </button>
-                {/* 下拉菜單 */}
-                {isDropdownExpanded && (
-                  <div className="">
-                    <div
-                      className={`${
-                        isMobileView
-                          ? "w-[98%] mx-2 ease-out duration-500 "
-                          : "absolute w-36"
-                      }  bg-white rounded-lg shadow-lg z-20  group-hover:block fade-in`}
-                      id="dropdownNavbar"
-                    >
-                      <ul className="py-2 text-sm text-gray-700">
-                        <li>
-                          <a
-                            href="#"
-                            className="block px-4 py-2 hover:bg-gray-100"
-                          >
-                            百岳登山
-                          </a>
-                        </li>
-                        <li>
-                          <a
-                            href="#"
-                            className="block px-4 py-2 hover:bg-gray-100"
-                          >
-                            中級山
-                          </a>
-                        </li>
-                        <li>
-                          <a
-                            href="#"
-                            className="block px-4 py-2 hover:bg-gray-100"
-                          >
-                            歷史古道
-                          </a>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                )}
+                  山行日誌
+                </Link>
               </li>
               <li>
                 <a
@@ -163,10 +83,10 @@ export default function Nav() {
               </li>
               <li>
                 <a
-                  href="/PhotoPage/PhotoPage"
+                  href="/EuropePage/EuropePage"
                   className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
                 >
-                  山行相簿
+                  歐洲日誌
                 </a>
               </li>
               <li>

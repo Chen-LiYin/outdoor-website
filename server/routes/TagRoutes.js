@@ -15,8 +15,8 @@ const DEFAULT_TAGS = [
   { value: "diary", label: "日常隨筆" },
 ];
 
-// 「日常隨筆」頁面是用 diary 這個 value 篩文章的，刪掉頁面就會空掉
-const PROTECTED_VALUES = ["diary"];
+// 這些 value 被頁面拿來篩文章（日常隨筆頁用 diary、歐洲日誌頁用 europe），刪掉頁面就會空掉
+const PROTECTED_VALUES = ["diary", "europe"];
 
 async function seedDefaultTags() {
   if ((await Tag.estimatedDocumentCount()) > 0) return;

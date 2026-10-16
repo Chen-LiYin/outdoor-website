@@ -1,0 +1,59 @@
+import type { GetServerSideProps } from 'next';
+import Head from 'next/head';
+import DiaryCard from '../../components/DiaryCard';
+import { getArticles, getTags, Article, Tag } from '../../lib/api';
+import { SITE_NAME } from '../../lib/seo';
+
+interface EuropePageProps {
+  articles: Article[];
+  error: string;
+  tags: Tag[];
+}
+
+// 在伺服器端先抓好文章列表，搜尋引擎才看得到每篇文章的標題、摘要和連結
+export const getServerSideProps: GetServerSideProps<EuropePageProps> = async () => {
+  try {
+    const [all, tags] = await Promise.all([
+      getArticles({ status: 'published', tag: 'europe' }),
+      getTags().catch(() => [] as Tag[]),
+    ]);
+    return { props: { articles: all, error: '', tags } };
+  } catch (err) {
+    return { props: { articles: [], error: (err as Error).message, tags: [] } };
+  }
+};
+
+export default function EuropePage({ articles, error }: EuropePageProps) {
+  return (
+    <div className="mx-20">
+      <Head>
+        <title key="title">{`歐洲日誌｜${SITE_NAME}`}</title>
+        <meta key="description" name="description" content="歐洲旅行與健行紀錄，包含自駕、路線規劃與旅途心得" />
+        <meta key="og:title" property="og:title" content={`歐洲日誌｜${SITE_NAME}`} />
+        <meta key="og:description" property="og:description" content="歐洲旅行與健行紀錄，包含自駕、路線規劃與旅途心得" />
+      </Head>
+      <div className="justify-center mt-4 mb-3 items-center">
+        <h1 className="text-center text-xl m-2 border-b p-2 border-gray-900/10">
+          歐洲日誌
+        </h1>
+      </div>
+      {error && <p className="text-center text-red-600">{error}</p>}
+      {!error && articles.length === 0 && (
+        <p className="text-center text-gray-500">還沒有文章</p>
+      )}
+      <div className="grid md:grid-cols-3 gap-2 grid-cols-1">
+        {articles.map((article) => (
+          <DiaryCard
+            key={article._id}
+            id={article._id}
+            title={article.title}
+            summary={article.summary}
+            image={article.image}
+            tags={article.tags}
+            date={new Date(article.start_date).toLocaleDateString('zh-TW')}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
