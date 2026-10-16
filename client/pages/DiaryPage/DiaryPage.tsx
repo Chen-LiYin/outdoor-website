@@ -23,7 +23,7 @@ export default function DiaryPage() {
         </p>
       </div>
       {loading && (
-        <div className="text-center text-gray-500 mt-10">
+        <div className="flex justify-center text-gray-500 mt-10">
           <Image
             src={require('../../public/loading.gif')}
             alt="loading"
