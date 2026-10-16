@@ -3,6 +3,7 @@ import "../styles/globals.css";
 import Nav from "../components/Nav";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import BackToTop from "../components/BackToTop";
 import { MobileProvider } from "../src/MobileContext";
 import { useRouter } from "next/router";
 
@@ -21,6 +22,7 @@ export default function MyApp({ Component, pageProps }) {
         <Component {...pageProps} />
         {/* Footer */}
         {!isDashboard && <Footer />}
+        {!isDashboard && <BackToTop />}
       </MobileProvider>
     </div>
   );

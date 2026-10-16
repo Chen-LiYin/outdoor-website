@@ -23,6 +23,12 @@ body {
     sans-serif;
 }
 
+html {
+  scroll-behavior: smooth;
+  /* 讓錨點跳轉不被置頂的 Nav 擋住 */
+  scroll-padding-top: 80px;
+}
+
 a {
   color: inherit;
   text-decoration: none;
