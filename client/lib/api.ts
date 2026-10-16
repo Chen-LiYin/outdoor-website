@@ -80,7 +80,8 @@ async function uploadFile(file: File, endpoint: string): Promise<string> {
     method: "POST",
     body: formData,
   });
-  return `${API_URL}${data.url}`;
+  // Cloudinary 回傳的是完整網址；舊的本機上傳是 /uploads/... 相對路徑，才需要補上後端網址
+  return /^https?:\/\//.test(data.url) ? data.url : `${API_URL}${data.url}`;
 }
 
 export const uploadImage = (file: File) => uploadFile(file, "image");

@@ -1,44 +1,36 @@
 const express = require("express");
-const fs = require("fs/promises");
-const path = require("path");
-const heicConvert = require("heic-convert");
-const { uploadImage, uploadGpx, IMAGE_UPLOAD_DIR } = require("../middleware/upload");
+const { uploadImage, uploadGpx } = require("../middleware/upload");
+const { uploadImageBuffer, uploadRawBuffer } = require("../config/cloudinary");
+const { compressImage, isHeic } = require("../utils/image");
 const router = express.Router();
 
+// 圖片先在後端壓縮（HEIC 轉檔、縮到 2000px、轉 JPEG/WebP）再傳到 Cloudinary
 router.post("/image", (req, res) => {
   uploadImage.single("file")(req, res, async (err) => {
     if (err) return res.status(400).json({ message: err.message });
     if (!req.file) return res.status(400).json({ message: "沒有收到檔案" });
 
-    const isHeic =
-      /\.hei[cf]$/i.test(req.file.originalname) || /heic|heif/i.test(req.file.mimetype);
-
     try {
-      let buffer = req.file.buffer;
-      let ext = path.extname(req.file.originalname) || ".jpg";
-
-      if (isHeic) {
-        // 瀏覽器不會顯示 HEIC，統一轉成 JPEG 再存
-        buffer = await heicConvert({ buffer, format: "JPEG", quality: 0.9 });
-        ext = ".jpg";
-      }
-
-      const filename = `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
-      await fs.mkdir(IMAGE_UPLOAD_DIR, { recursive: true });
-      await fs.writeFile(path.join(IMAGE_UPLOAD_DIR, filename), buffer);
-
-      res.status(201).json({ url: `/uploads/images/${filename}` });
+      const compressed = await compressImage(req.file.buffer, { heic: isHeic(req.file) });
+      const url = await uploadImageBuffer(compressed);
+      res.status(201).json({ url });
     } catch (e) {
-      res.status(500).json({ message: "圖片處理失敗：" + e.message });
+      res.status(500).json({ message: "圖片上傳失敗：" + e.message });
     }
   });
 });
 
 router.post("/gpx", (req, res) => {
-  uploadGpx.single("file")(req, res, (err) => {
+  uploadGpx.single("file")(req, res, async (err) => {
     if (err) return res.status(400).json({ message: err.message });
     if (!req.file) return res.status(400).json({ message: "沒有收到檔案" });
-    res.status(201).json({ url: `/uploads/gpx/${req.file.filename}` });
+
+    try {
+      const url = await uploadRawBuffer(req.file.buffer);
+      res.status(201).json({ url });
+    } catch (e) {
+      res.status(500).json({ message: "GPX 上傳失敗：" + e.message });
+    }
   });
 });
 
