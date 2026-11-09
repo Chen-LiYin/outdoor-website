@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import MapSidebar from "../../components/MapPage/MapSideBar";
 import { getArticles, Article } from "../../lib/api";
@@ -16,22 +16,18 @@ export default function MapPage() {
 
   useEffect(() => {
     getArticles({ status: "published" })
-      .then((all) => all.filter((a) => a.gpx_file))
+      .then((all) =>
+        all
+          .filter((a) => a.gpx_file)
+          // 依活動日期由新到舊
+          .sort(
+            (a, b) =>
+              new Date(b.start_date).getTime() - new Date(a.start_date).getTime(),
+          ),
+      )
       .then(setArticles)
       .catch(() => {});
   }, []);
-
-  const groups = useMemo(() => {
-    const map: Record<string, Article[]> = {};
-    articles.forEach((article) => {
-      const tags = article.tags.length ? article.tags : ["其他"];
-      tags.forEach((tag) => {
-        if (!map[tag]) map[tag] = [];
-        map[tag].push(article);
-      });
-    });
-    return map;
-  }, [articles]);
 
   const handleSelectRoute = (article: Article) => {
     setSelectedRoute({
@@ -100,7 +96,7 @@ export default function MapPage() {
         >
           {isSidebarVisible && (
             <MapSidebar
-              groups={groups}
+              articles={articles}
               selectedId={selectedRoute?.articleId}
               onSelectRoute={handleSelectRoute}
             />

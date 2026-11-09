@@ -78,3 +78,25 @@ button {
   padding: 0.5rem 1rem;
   font-weight: bold;
 }
+
+/* 文章頁的內文排版：只作用在文章頁（.article-body），不影響後台的編輯器 */
+.article-body {
+  /* ckeditor5-content.css 預設 1.5，中文長文讀起來太擠 */
+  --ck-content-line-height: 1.9;
+  letter-spacing: 0.02em;
+}
+
+.article-body p {
+  margin: 0.9em 0;
+}
+
+.article-body li {
+  margin: 0.4em 0;
+}
+
+.article-body h1,
+.article-body h2,
+.article-body h3 {
+  line-height: 1.5;
+  margin: 1.8em 0 0.8em;
+}

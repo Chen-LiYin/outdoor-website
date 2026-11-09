@@ -1,50 +1,75 @@
 import React from "react";
+import Link from "next/link";
 import { Article } from "../../lib/api";
-import { useTags } from "../../lib/tags";
+import { TagChip } from "../../lib/tags";
 
 interface MapSidebarProps {
-  groups: Record<string, Article[]>;
+  articles: Article[];
   selectedId?: string;
   onSelectRoute: (article: Article) => void;
 }
 
-const MapSidebar = ({ groups, selectedId, onSelectRoute }: MapSidebarProps) => {
-  const { tags: allTags, tagLabel } = useTags();
-  // 依後台設定的標籤順序排列，沒有對應標籤的（例如「其他」）排最後
-  const orderOf = (value: string) => {
-    const index = allTags.findIndex((t) => t.value === value);
-    return index === -1 ? Infinity : index;
-  };
-  const tags = Object.keys(groups).sort((a, b) => orderOf(a) - orderOf(b));
+function formatDateRange(start: string, end: string) {
+  const startText = new Date(start).toLocaleDateString("zh-TW");
+  const endText = new Date(end).toLocaleDateString("zh-TW");
+  return startText === endText ? startText : `${startText} ~ ${endText}`;
+}
 
+// 每篇文章只列一次（以前依標籤分組，一篇有三個標籤就會重複出現三次），依活動日期由新到舊
+const MapSidebar = ({ articles, selectedId, onSelectRoute }: MapSidebarProps) => {
   return (
     <div className="w-full md:w-64 bg-gray-100 md:h-screen shadow-md p-4 rounded-md overflow-y-auto">
-      <h2 className="text-lg font-semibold mb-2">山行路線</h2>
-      {tags.length === 0 && (
+      <h2 className="text-lg font-semibold mb-2">
+        山行路線
+        <span className="ml-2 text-sm font-normal text-gray-500">
+          {articles.length} 條
+        </span>
+      </h2>
+      {articles.length === 0 && (
         <p className="text-sm text-gray-500">還沒有帶 GPX 軌跡的文章</p>
       )}
-      {tags.map((tag) => (
-        <div key={tag} className="mb-4">
-          <p className="text-sm font-semibold text-[#ad864c] mb-1">
-            {tagLabel(tag)}
-          </p>
-          <ul className="rounded-md">
-            {groups[tag].map((article) => (
-              <li
-                key={article._id}
-                className={`cursor-pointer p-2 rounded-md text-sm ${
-                  selectedId === article._id
-                    ? "bg-[#fff6e8] text-[#ad864c] font-semibold"
-                    : "hover:bg-gray-200"
+      <ul className="space-y-2">
+        {articles.map((article) => {
+          const isSelected = selectedId === article._id;
+          return (
+            <li
+              key={article._id}
+              onClick={() => onSelectRoute(article)}
+              className={`cursor-pointer p-3 rounded-md text-sm transition ${
+                isSelected
+                  ? "bg-[#fff6e8] ring-1 ring-[#ad864c]"
+                  : "bg-white hover:bg-gray-50"
+              }`}
+            >
+              <p
+                className={`font-semibold ${
+                  isSelected ? "text-[#ad864c]" : "text-gray-900"
                 }`}
-                onClick={() => onSelectRoute(article)}
               >
                 {article.title}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+              </p>
+              <time className="block mt-1 text-xs text-gray-500">
+                {formatDateRange(article.start_date, article.end_date)}
+              </time>
+              {article.tags.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1">
+                  {article.tags.map((tag) => (
+                    <TagChip key={tag} value={tag} />
+                  ))}
+                </div>
+              )}
+              {/* stopPropagation：點連結是去看文章，不要同時觸發選路線 */}
+              <Link
+                href={`/ArticleDetail/${article._id}`}
+                onClick={(e) => e.stopPropagation()}
+                className="inline-block mt-2 text-xs font-semibold text-[#b04c1e] hover:underline"
+              >
+                閱讀文章 →
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 };

@@ -138,15 +138,15 @@ export default function ArticleDetail({
 
         <div className="mt-10 flex flex-col lg:flex-row gap-10">
           <article
-            className="ck-content flex-1 min-w-0"
+            className="ck-content article-body flex-1 min-w-0"
             dangerouslySetInnerHTML={{ __html: contentHtml }}
           />
 
           {toc.length > 0 && (
             <aside className="lg:w-56 shrink-0">
               <div className="lg:sticky lg:top-24">
-                <p className="font-semibold text-gray-900 mb-2">目錄</p>
-                <ul className="space-y-1 text-sm text-gray-600">
+                <p className="font-semibold text-gray-900 mb-3">目錄</p>
+                <ul className="space-y-2.5 text-sm leading-relaxed tracking-wide text-gray-600">
                   {toc.map((item) => (
                     <li
                       key={item.id}
