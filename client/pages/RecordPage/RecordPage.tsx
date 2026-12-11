@@ -31,7 +31,7 @@ export const getServerSideProps: GetServerSideProps<RecordPageProps> = async () 
 
 export default function RecordPage({ articles, error }: RecordPageProps) {
   return (
-    <div className="mx-20">
+    <div className="max-w-6xl mx-auto px-4 md:px-8 mb-16">
       <Head>
         <title key="title">{`山行日誌｜${SITE_NAME}`}</title>
         <meta key="description" name="description" content="登山、健行、溯溪等山行紀錄，包含路線、行程與心得分享" />
@@ -47,7 +47,7 @@ export default function RecordPage({ articles, error }: RecordPageProps) {
       {!error && articles.length === 0 && (
         <p className="text-center text-gray-500">還沒有文章</p>
       )}
-      <div className="grid md:grid-cols-3 gap-2 grid-cols-1">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-8 md:gap-x-6 md:gap-y-10">
         {articles.map((article) => (
           <DiaryCard
             key={article._id}

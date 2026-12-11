@@ -1,5 +1,4 @@
 // pages/_app.js
-// @ts-expect-error Global CSS is handled by Next.js at runtime.
 import "../styles/globals.css";
 import Nav from "../components/Nav";
 import Header from "../components/Header";

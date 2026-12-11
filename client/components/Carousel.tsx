@@ -17,22 +17,49 @@ export default function Carousel({
   autoSlide = false,
   autoSlideInterval = 5000,
 }: CarouselProps) {
-  const [currentSlide, setCurrentSlide] = useState(0);
+  // position 是軌道目前停在第幾張；軌道最後面多複製一張第一張，
+  // 從最後一張按「下一張」時會繼續往左滑到這張複製的，滑完再瞬間跳回真正的第一張，
+  // 看起來就是無限往同一個方向輪播，不會整排倒退滑回第一張
+  const [position, setPosition] = useState(0);
+  const [animate, setAnimate] = useState(true);
   const { isMobileView } = useMobile();
-  const prev = () => {
-    setCurrentSlide((current) =>
-      current === 0 ? slides.length - 1 : current - 1
-    );
-  };
+  const count = slides.length;
+  const currentSlide = count ? position % count : 0;
 
   const next = () => {
-    setCurrentSlide((current) =>
-      current === slides.length - 1 ? 0 : current + 1
+    setAnimate(true);
+    setPosition((p) => Math.min(p + 1, count));
+  };
+
+  const prev = () => {
+    if (position > 0) {
+      setAnimate(true);
+      setPosition(position - 1);
+      return;
+    }
+    // 在第一張按「上一張」：先瞬間跳到最後面那張複製的第一張，等畫面更新後再往右滑到最後一張
+    setAnimate(false);
+    setPosition(count);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        setAnimate(true);
+        setPosition(count - 1);
+      }),
     );
   };
 
-  const goToSlide = (SlideIndex) => {
-    setCurrentSlide(SlideIndex);
+  const goToSlide = (index: number) => {
+    setAnimate(true);
+    setPosition(index);
+  };
+
+  // 滑到複製的第一張之後，關掉動畫瞬間跳回真正的第一張
+  const handleTransitionEnd = (e: React.TransitionEvent) => {
+    if (e.target !== e.currentTarget) return; // 只處理軌道本身的滑動，不管裡面其他元素的動畫
+    if (position === count) {
+      setAnimate(false);
+      setPosition(0);
+    }
   };
 
   // AutoPlay
@@ -62,14 +89,18 @@ export default function Carousel({
       <div
         className={`flex rounded-lg w-full ${isMobileView ? "h-[40vh]" : ""}`}
         style={{
-          transition: "opacity 0.5s ease-in-out",
-          transform: `translateX(-${currentSlide * 100}%)`,
+          transition: animate ? "transform 0.7s cubic-bezier(0.65, 0, 0.35, 1)" : "none",
+          transform: `translateX(-${position * 100}%)`,
         }}
+        onTransitionEnd={handleTransitionEnd}
       >
         {/* Display Article Content & image */}
-        {slides.map((e, index) => (
+        {[...slides, ...(count > 1 ? [slides[0]] : [])].map((e, index) => (
           <Link
-            key={e._id}
+            key={index === count ? `${e._id}-clone` : e._id}
+            // 複製的那張只是動畫用，不要讓鍵盤或螢幕閱讀器讀到兩次
+            aria-hidden={index === count || undefined}
+            tabIndex={index === count ? -1 : undefined}
             href={`/ArticleDetail/${e._id}`}
             className={`w-full relative flex-shrink-0 flex-grow-0 overflow-hidden rounded-lg`}
           >
@@ -90,7 +121,7 @@ export default function Carousel({
                 background:
                   "linear-gradient(to bottom, rgba(39, 39, 39, 0), rgba(39, 39, 39, 1))",
               }}
-              className="absolute w-full bottom-0 left-0 py-6 px-12 flex-col justify-end  text-white"
+              className="absolute w-full bottom-0 left-0 pt-6 pb-12 px-12 flex-col justify-end  text-white"
             >
               <h2 className="text-3xl font-bold pb-2 ">{e.title}</h2>
               <p className="text-lg pb-2">
@@ -123,7 +154,9 @@ export default function Carousel({
       <div className="absolute bottom-4 right-0 left-0">
         <div className="flex items-center justify-center gap-2">
           {slides.map((e, index) => (
-            <div
+            <button
+              type="button"
+              aria-label={`第 ${index + 1} 張`}
               key={e._id}
               onClick={() => goToSlide(index)}
               className={`transition-all cursor-pointer w-1.5 h-1.5 bg-white rounded-full ${currentSlide === index ? "p-1 " : "bg-opacity-50 "}`}

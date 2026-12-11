@@ -37,6 +37,11 @@ const ArticleSchema = new mongoose.Schema(
       enum: ['draft', 'published'],
       default: 'published',
     },
+    // 首頁釘選的順序：0 排第一，null 代表沒有釘選
+    pin_order: {
+      type: Number,
+      default: null,
+    },
   },
   { timestamps: true },
 );

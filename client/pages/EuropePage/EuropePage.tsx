@@ -25,7 +25,7 @@ export const getServerSideProps: GetServerSideProps<EuropePageProps> = async () 
 
 export default function EuropePage({ articles, error }: EuropePageProps) {
   return (
-    <div className="mx-20">
+    <div className="max-w-6xl mx-auto px-4 md:px-8 mb-16">
       <Head>
         <title key="title">{`歐洲日誌｜${SITE_NAME}`}</title>
         <meta key="description" name="description" content="歐洲旅行與健行紀錄，包含自駕、路線規劃與旅途心得" />
@@ -41,7 +41,7 @@ export default function EuropePage({ articles, error }: EuropePageProps) {
       {!error && articles.length === 0 && (
         <p className="text-center text-gray-500">還沒有文章</p>
       )}
-      <div className="grid md:grid-cols-3 gap-2 grid-cols-1">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-8 md:gap-x-6 md:gap-y-10">
         {articles.map((article) => (
           <DiaryCard
             key={article._id}

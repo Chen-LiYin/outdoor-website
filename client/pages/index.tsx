@@ -3,7 +3,7 @@ import Carousel from '../components/Carousel';
 import AboutMe from '../components/AboutMe';
 import InstagramFeed from '../components/InstagramFeed';
 import type { GetServerSideProps } from 'next';
-import { getArticles, Article } from '../lib/api';
+import { getArticles, getPinnedArticles, Article } from '../lib/api';
 
 interface HomeProps {
   carouselArticles: Article[];
@@ -11,8 +11,11 @@ interface HomeProps {
 
 const CAROUSEL_COUNT = 5;
 
-// 在伺服器端抓最新的文章給輪播，搜尋引擎也看得到首頁的文章標題和連結
+// 輪播：有釘選文章就照後台「首頁釘選」的順序顯示；一篇都沒釘選時，自動顯示最新的幾篇
 export const getServerSideProps: GetServerSideProps<HomeProps> = async () => {
+  const pinned = await getPinnedArticles().catch(() => [] as Article[]);
+  if (pinned.length > 0) return { props: { carouselArticles: pinned } };
+
   const articles = await getArticles({ status: 'published' }).catch(
     () => [] as Article[],
   );

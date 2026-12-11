@@ -1,62 +1,94 @@
-import Link from 'next/link';
-import React from 'react';
+import React, { useState } from 'react';
+import Head from 'next/head';
 import Image from 'next/image';
+import { useRouter } from 'next/router';
+import { login } from '../../lib/api';
+import { setToken, safeNextPath } from '../../lib/authToken';
 
 export default function Login() {
+  const router = useRouter();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setBusy(true);
+    try {
+      const { token, maxAge } = await login(username.trim(), password);
+      setToken(token, maxAge);
+      // 從哪個後台頁面被導過來的，登入後就回到那一頁
+      router.replace(safeNextPath(router.query.next));
+    } catch (err) {
+      setError((err as Error).message);
+      setBusy(false);
+    }
+  };
+
   return (
     <div>
-      <section className="h-[650px] flex items-center justify-center ">
-        <div className="bg-gray-100 flex rounded-xl shadow-lg max-w-3xl ">
-          <div className=" w-80 p-6 ">
+      <Head>
+        <title key="title">登入｜Jerry's Diary</title>
+        <meta key="robots" name="robots" content="noindex, nofollow" />
+      </Head>
+      <section className="min-h-[650px] flex items-center justify-center px-4">
+        <div className="bg-gray-100 flex rounded-xl shadow-lg max-w-3xl">
+          <div className="w-80 p-6">
             <h1 className="text-xl font-bold text-black">Jerry's Diary</h1>
-            <p className="my-4 text-sm font-mono text-gray-700">
-              HI Pigs! please login
-            </p>
+            <p className="my-4 text-sm text-gray-700">後台登入</p>
 
-            <form className="flex font-mono flex-col gap-4 ">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <input
                 className="p-2 mt-6 rounded-xl border"
                 type="text"
-                name="Account"
-                placeholder="Account"
-              ></input>
+                name="username"
+                autoComplete="username"
+                placeholder="帳號"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+              />
               <div className="relative">
                 <input
-                  className="p-2 mt-4 rounded-xl border w-full"
-                  type="password"
-                  name="Password"
-                  placeholder="Password"
-                ></input>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  fill="gray"
-                  className="bi bi-eye absolute top-1/2 right-3 "
-                  viewBox="0 0 16 16"
+                  className="p-2 rounded-xl border w-full pr-10"
+                  type={showPassword ? 'text' : 'password'}
+                  name="password"
+                  autoComplete="current-password"
+                  placeholder="密碼"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? '隱藏密碼' : '顯示密碼'}
+                  className="absolute top-1/2 -translate-y-1/2 right-3 text-xs text-gray-500"
                 >
-                  <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z" />
-                  <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z" />
-                </svg>
+                  {showPassword ? '隱藏' : '顯示'}
+                </button>
               </div>
-              <a
-                href="#"
-                className="font-mono text-sm font-medium text-indigo-600 hover:text-indigo-500 text-right"
-              >
-                Forget your password?
-              </a>
 
-              <button className="bg-[#002D74] rounded-xl font-mono text-white py-2">
-                <Link href="/Homepage/Homepage"> Login</Link>
+              {error && <p className="text-sm text-red-600">{error}</p>}
+
+              <button
+                type="submit"
+                disabled={busy}
+                className="bg-[#002D74] rounded-xl text-white py-2 disabled:opacity-50"
+              >
+                {busy ? '登入中…' : '登入'}
               </button>
             </form>
           </div>
 
-          <div className="sm:block hidden w-1/2 bg-center bg-contain relative">
+          <div className="sm:block hidden w-1/2 relative">
             <Image
               className="rounded-xl object-cover w-full h-full"
               src={require('../../public/photo/007.jpg')}
-              alt="logo"
+              alt=""
               width={300}
               height={600}
             />

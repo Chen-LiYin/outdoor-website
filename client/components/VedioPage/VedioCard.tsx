@@ -1,25 +1,22 @@
 import React from "react";
-import { useMobile } from "../../src/MobileContext";
+import { youtubeEmbedUrl } from "../../lib/api";
 
-export default function YoutubeEmbed({ url, title }) {
-  const { isMobileView } = useMobile();
+// 一支 YouTube 影片：標題＋16:9 的播放器，寬度跟著格子自動縮放（手機、電腦都不會跑版）
+export default function VedioCard({ videoId, title }: { videoId: string; title: string }) {
   return (
-    <div className="m-2">
-      <div className=" px-2 py-1  justify-center flex-col items-center rounded-md">
-        <div className="justify-center m-1 items-center">
-          <p className="text-center text-lg m-2">{`${title}`}</p>
-          <div className="border-b border-gray-900/20"></div>
-        </div>
-
+    <article className="flex flex-col">
+      <h2 className="text-center text-lg mb-2">{title}</h2>
+      <div className="border-b border-gray-900/20 mb-3" />
+      <div className="relative w-full aspect-video overflow-hidden rounded-lg shadow-lg bg-black">
         <iframe
-          width="560"
-          height="315"
-          className={` ${isMobileView ? " w-[340px] h-[205px]" : ""} shadow-lg m-2 sm:h-[205px]  w-[400px] mx-auto rounded-lg`}
-          src={`${url}`}
-          title="YouTube video player"
+          className="absolute inset-0 w-full h-full border-0"
+          src={youtubeEmbedUrl(videoId)}
+          title={title}
+          loading="lazy"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        ></iframe>
+          allowFullScreen
+        />
       </div>
-    </div>
+    </article>
   );
 }

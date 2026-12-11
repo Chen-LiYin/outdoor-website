@@ -1,11 +1,19 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { GoogleGenAI } from "@google/genai";
+import { checkSession } from "../../../lib/api";
+import { TOKEN_COOKIE } from "../../../lib/authToken";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  // 只有登入的人能用 AI 產生文字，不然部署後任何人都能拿你的 Gemini 額度來用
+  const token = req.cookies[TOKEN_COOKIE];
+  if (!token || !(await checkSession(token))) {
+    return res.status(401).json({ error: "請先登入" });
   }
 
   const { prompt } = req.body ?? {};

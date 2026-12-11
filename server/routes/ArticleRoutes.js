@@ -1,5 +1,6 @@
 const express = require("express");
 const Article = require("../models/Article");
+const { isAdmin } = require("../middleware/auth");
 const router = express.Router();
 
 // get all articles (optionally filter by status / tag)
@@ -7,11 +8,53 @@ router.get("/", async (req, res) => {
   try {
     const filter = {};
     if (req.query.status) filter.status = req.query.status;
+    // 沒登入只看得到已發布的文章，草稿不會外流
+    if (!isAdmin(req)) {
+      if (req.query.status && req.query.status !== "published") return res.json([]);
+      filter.status = "published";
+    }
     if (req.query.tag) filter.tags = req.query.tag;
     const articles = await Article.find(filter).sort({ start_date: -1 });
     res.json(articles);
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+});
+
+// 首頁釘選的文章（依釘選順序）；沒登入只會拿到已發布的
+// 要放在 /:id 前面，"pinned" 才不會被當成文章 id
+router.get("/pinned", async (req, res) => {
+  try {
+    const filter = { pin_order: { $ne: null } };
+    if (!isAdmin(req)) filter.status = "published";
+    const articles = await Article.find(filter).select("-content").sort({ pin_order: 1 });
+    res.json(articles);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// 設定首頁釘選：送來的 ids 就是完整的釘選清單和順序，不在清單裡的一律取消釘選
+// （修改類的請求在 app.js 已經統一要求登入）
+router.put("/pinned", async (req, res) => {
+  try {
+    const ids = Array.isArray(req.body.ids) ? req.body.ids.map(String) : null;
+    if (!ids) return res.status(400).json({ message: "ids 必須是陣列" });
+    await Article.updateMany(
+      { pin_order: { $ne: null }, _id: { $nin: ids } },
+      { $set: { pin_order: null } },
+      { timestamps: false },
+    );
+    if (ids.length) {
+      await Article.bulkWrite(
+        ids.map((id, index) => ({
+          updateOne: { filter: { _id: id }, update: { $set: { pin_order: index } }, timestamps: false },
+        })),
+      );
+    }
+    res.json({ message: "釘選已更新" });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
   }
 });
 
@@ -45,7 +88,10 @@ router.get("/:id/related", async (req, res) => {
 router.get("/:id", async (req, res) => {
   try {
     const article = await Article.findById(req.params.id);
-    if (!article) return res.status(404).json({ message: "Article not found" });
+    // 草稿只有登入後才看得到；沒登入就當作不存在
+    if (!article || (article.status !== "published" && !isAdmin(req))) {
+      return res.status(404).json({ message: "Article not found" });
+    }
     res.json(article);
   } catch (err) {
     res.status(500).json({ message: err.message });

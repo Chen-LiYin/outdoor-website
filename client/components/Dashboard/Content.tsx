@@ -5,6 +5,7 @@ import VedioTable from "./VedioTable";
 import QATable from "./QATable";
 import TagTable from "./TagTable";
 import ReelTable from "./ReelTable";
+import PinTable from "./PinTable";
 
 export default function Content() {
   const router = useRouter();
@@ -18,6 +19,8 @@ export default function Content() {
         return <VedioTable />;
       case "問答管理":
         return <QATable />;
+      case "首頁釘選":
+        return <PinTable />;
       case "標籤管理":
         return <TagTable />;
       case "IG影片管理":

@@ -1,40 +1,41 @@
-import React from "react";
+import type { GetServerSideProps } from "next";
+import Head from "next/head";
 import VedioCard from "../../components/VedioPage/VedioCard";
+import { getVideos, Video } from "../../lib/api";
+import { SITE_NAME } from "../../lib/seo";
 
-const videosData = [
-  {
-    url: "https://www.youtube.com/embed/GTBu66TTJ7Y?si=TzB3FJo8DxaOObJx&amp;start=1",
-    title: "石山秀湖上卑南主",
-  },
-  {
-    url: "https://www.youtube.com/embed/tVDaUf_eqdc?si=6rnIw5pix0uf1XCz",
-    title: "饅頭山",
-  },
-  {
-    url: "https://www.youtube.com/embed/OPZFHNYuzS4?si=oySZIBqnKE3Tynlx",
-    title: "白雞三山",
-  },
-  {
-    url: "https://www.youtube.com/embed/GTBu66TTJ7Y?si=TzB3FJo8DxaOObJx&amp;start=1",
-    title: "石山秀湖上卑南主",
-  },
-];
+interface VedioPageProps {
+  videos: Video[];
+  error: string;
+}
 
-export default function VedioPage() {
+// 影片清單在後台「頻道管理」維護，這裡在伺服器端抓好再輸出
+export const getServerSideProps: GetServerSideProps<VedioPageProps> = async () => {
+  try {
+    return { props: { videos: await getVideos(), error: "" } };
+  } catch (err) {
+    return { props: { videos: [], error: (err as Error).message } };
+  }
+};
+
+export default function VedioPage({ videos, error }: VedioPageProps) {
   return (
-    <div className="flex items-center justify-center">
-      <div className=" flex-col">
-        <div className="justify-center mt-4 mb-3 items-center">
-          <p className="text-center text-xl m-2 border-b p-2 border-gray-900/10">
-            山行頻道
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-2 grid-cols-1">
-          {videosData.map((video, index) => (
-            <VedioCard key={index} url={video.url} title={video.title} />
-          ))}
-        </div>
+    <div className="max-w-6xl mx-auto px-4 mb-16">
+      <Head>
+        <title key="title">{`山行頻道｜${SITE_NAME}`}</title>
+        <meta key="description" name="description" content="登山健行的影片紀錄" />
+        <meta key="og:title" property="og:title" content={`山行頻道｜${SITE_NAME}`} />
+        <meta key="og:description" property="og:description" content="登山健行的影片紀錄" />
+      </Head>
+      <div className="flex justify-center mt-4 mb-8">
+        <h1 className="text-center text-xl m-2 border-b p-2 border-gray-900/10">山行頻道</h1>
+      </div>
+      {error && <p className="text-center text-red-600">{error}</p>}
+      {!error && videos.length === 0 && <p className="text-center text-gray-500">還沒有影片</p>}
+      <div className="grid md:grid-cols-2 gap-x-8 gap-y-12 grid-cols-1">
+        {videos.map((video) => (
+          <VedioCard key={video._id} videoId={video.videoId} title={video.title} />
+        ))}
       </div>
     </div>
   );

@@ -1,11 +1,25 @@
 import React from "react";
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { useRouter } from "next/router";
+import { getToken, clearToken } from "../lib/authToken";
 
 export default function Nav() {
   const [isNavExpanded, setIsNavExpanded] = useState(false);
   const [isMobileView, setIsMobileView] = useState(false);
-  const [isLogin, setIsLogin] = useState(true);
+  // 有登入才顯示「後台管理」「登出」；一般讀者看不到任何登入相關的連結
+  const [isLogin, setIsLogin] = useState(false);
+  const router = useRouter();
+
+  useEffect(() => {
+    setIsLogin(Boolean(getToken()));
+  }, [router.asPath]);
+
+  const handleLogout = () => {
+    clearToken();
+    setIsLogin(false);
+    router.push("/");
+  };
 
   useEffect(() => {
     function handleResize() {
@@ -105,22 +119,6 @@ export default function Nav() {
                   問題解惑
                 </a>
               </li>
-              {isLogin ? (
-                <li>
-                  <a className="block py-2 px-3 text-gray-900 rounded md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 ">
-                    {"哈囉 xxx "}
-                  </a>
-                </li>
-              ) : (
-                <li>
-                  <a
-                    href="/Login/Login"
-                    className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
-                  >
-                    {"登入"}
-                  </a>
-                </li>
-              )}
               {isLogin && (
                 <li>
                   <Link
@@ -133,12 +131,13 @@ export default function Nav() {
               )}
               {isLogin && (
                 <li>
-                  <Link
-                    href=""
-                    className="block mr-4 py-2 px-3 text-red-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0"
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="block w-full text-left mr-4 py-2 px-3 text-red-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0"
                   >
                     登出
-                  </Link>
+                  </button>
                 </li>
               )}
             </ul>

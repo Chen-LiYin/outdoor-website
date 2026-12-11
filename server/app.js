@@ -26,7 +26,13 @@ if (!process.env.JWT_SECRET || !process.env.ADMIN_PASSWORD_HASH) {
 connectDB().then(seedDefaultTags);
 
 //Middleware
-app.use(cors());
+// 只允許自己的前端網站呼叫 API：部署時在環境變數設 CORS_ORIGIN=https://你的網域（多個用逗號分隔）
+// 沒設定時（本機開發）全部允許
+app.use(
+  cors({
+    origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",").map((s) => s.trim()) : true,
+  }),
+);
 app.use(express.json({ limit: "2mb" })); // 文章內容是 HTML 純文字，2mb 綽綽有餘；真正的圖片走 /api/uploads
 
 //static file serving for uploaded images/gpx

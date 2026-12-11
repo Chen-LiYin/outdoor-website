@@ -166,12 +166,19 @@ export default function ArticleTable() {
                   </tr>
                 </thead>
                 <tbody>
+                  {/* <tbody> 裡只能放 <tr>，圖片直接放進來的話，伺服器輸出的 HTML 會被瀏覽器搬到表格外面，
+                      跟 React 預期的結構對不上，就會出現 Hydration failed 錯誤 */}
                   {loading && (
-                    <Image
-                      src={require('../../public/loading.gif')}
-                      alt="loading"
-                      width={250}
-                    ></Image>
+                    <tr>
+                      <td colSpan={7} className="py-6">
+                        <Image
+                          src={require('../../public/loading.gif')}
+                          alt="loading"
+                          width={250}
+                          className="mx-auto"
+                        />
+                      </td>
+                    </tr>
                   )}
                   {!loading && TableData.length === 0 && (
                     <tr>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { requireAdminPage } from "../../lib/requireAdmin";
 import { useRouter } from "next/router";
 import MarkdownEdit from "../../components/ArticleForm/MarkdownEdit";
 import DatePicker from "react-datepicker";
@@ -81,6 +82,9 @@ const customStyles: StylesConfig<ColourOption, true> = {
     },
   }),
 };
+
+// 沒登入的人會在伺服器端就被導去登入頁
+export const getServerSideProps = requireAdminPage;
 
 export default function ArticleForm() {
   const router = useRouter();

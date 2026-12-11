@@ -8,6 +8,7 @@ import {
   Article,
   Tag,
 } from '../../lib/api';
+import { TOKEN_COOKIE } from '../../lib/authToken';
 import { TagChip } from '../../lib/tags';
 import { SITE_NAME, absoluteUrl } from '../../lib/seo';
 import 'ckeditor5/ckeditor5-content.css';
@@ -74,13 +75,14 @@ function openLinksInNewTab(html: string): string {
 // 在伺服器端先把文章抓好再輸出 HTML，搜尋引擎和 FB / LINE 的分享預覽才看得到內文和 meta
 export const getServerSideProps: GetServerSideProps<
   ArticleDetailProps
-> = async ({ params }) => {
+> = async ({ params, req }) => {
   const id = params?.id;
   if (typeof id !== 'string') return { notFound: true };
 
   let article: Article;
   try {
-    article = await getArticle(id);
+    // 登入後的 token 一起帶上，自己才能預覽草稿；一般讀者看草稿會是 404
+    article = await getArticle(id, req.cookies[TOKEN_COOKIE]);
   } catch {
     return { notFound: true };
   }
@@ -129,13 +131,14 @@ export default function ArticleDetail({
         )}
       </Head>
 
-      <div className="mx-6 mt-6 mx-auto lg:w-[1000px] md:w-[800px]">
+      {/* 手機左右留 16px，平板以上最寬 1000px 置中（原本 mx-auto 蓋掉了 mx-6，手機上文字會貼齊螢幕邊緣） */}
+      <div className="px-4 sm:px-6 mt-4 md:mt-6 mx-auto max-w-[1000px]">
         <img
           src={article.image}
           alt={article.title}
           className="w-full aspect-video object-cover rounded-lg"
         />
-        <h1 className="text-3xl font-semibold mt-6 text-gray-900">
+        <h1 className="text-2xl md:text-3xl leading-snug font-semibold mt-5 md:mt-6 text-gray-900">
           {article.title}
         </h1>
         <div className="mt-2 flex items-center gap-3 text-sm text-gray-500">
@@ -150,20 +153,21 @@ export default function ArticleDetail({
           ))}
         </div>
 
-        <div className="mt-10 flex flex-col lg:flex-row gap-10">
+        <div className="mt-6 md:mt-10 flex flex-col lg:flex-row gap-6 lg:gap-10">
           <article
             className="ck-content article-body flex-1 min-w-0"
             dangerouslySetInnerHTML={{ __html: contentHtml }}
           />
 
+          {/* 手機、平板：目錄放在文章前面，用淡色框框起來，太長就在框內捲動；電腦：放在右邊並跟著捲動 */}
           {toc.length > 0 && (
-            <aside className="lg:w-56 shrink-0">
+            <aside className="order-first lg:order-last lg:w-56 shrink-0 rounded-lg bg-gray-50 p-4 lg:bg-transparent lg:p-0">
               {/* 目錄比畫面高時：限制高度為「畫面高度 - 上方 Nav 的空間」，標題固定，清單自己捲動 */}
-              <div className="lg:sticky lg:top-24 lg:flex lg:flex-col lg:max-h-[calc(100vh-8rem)]">
+              <div className="flex flex-col max-h-64 lg:max-h-[calc(100vh-8rem)] lg:sticky lg:top-24">
                 <p className="font-semibold text-gray-900 mb-3 shrink-0">
                   目錄
                 </p>
-                <ul className="toc-scroll space-y-2.5 text-sm leading-relaxed tracking-wide text-gray-600 lg:overflow-y-auto lg:overscroll-contain lg:pr-3">
+                <ul className="toc-scroll space-y-2.5 text-sm leading-relaxed tracking-wide text-gray-600 overflow-y-auto overscroll-contain pr-3">
                   {toc.map((item) => (
                     <li
                       key={item.id}
@@ -185,7 +189,7 @@ export default function ArticleDetail({
             <p className="text-xl font-semibold text-gray-900 mb-4">
               相關文章推薦
             </p>
-            <div className="grid md:grid-cols-3 gap-2 grid-cols-1">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8">
               {related.map((a) => (
                 <DiaryCard
                   key={a._id}

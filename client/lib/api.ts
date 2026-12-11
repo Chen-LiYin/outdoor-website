@@ -1,3 +1,5 @@
+import { getToken, clearToken } from "./authToken";
+
 export const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001";
 
@@ -12,6 +14,7 @@ export interface Article {
   gpx_file?: string;
   content: string;
   status: "draft" | "published";
+  pin_order?: number | null; // 首頁釘選順序，null 代表沒釘選
   createdAt: string;
   updatedAt: string;
 }
@@ -31,9 +34,16 @@ export interface ArticlePayload {
 // 所有 API 呼叫的共用入口：組 URL、處理 JSON body、統一錯誤處理都在這裡做一次
 async function apiRequest<T>(
   path: string,
-  options: { method?: string; body?: unknown; query?: Record<string, string | undefined> } = {},
+  options: {
+    method?: string;
+    body?: unknown;
+    query?: Record<string, string | undefined>;
+    // 伺服器端（getServerSideProps）沒有 document.cookie，要自己把 token 傳進來
+    token?: string;
+  } = {},
 ): Promise<T> {
   const { method = "GET", body, query } = options;
+  const token = options.token ?? getToken();
 
   const qs = query
     ? Object.entries(query)
@@ -44,11 +54,20 @@ async function apiRequest<T>(
 
   const res = await fetch(`${API_URL}${path}${qs ? `?${qs}` : ""}`, {
     method,
-    headers: body instanceof FormData ? undefined : { "Content-Type": "application/json" },
+    headers: {
+      ...(body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
   });
 
   const data = await res.json().catch(() => ({}));
+  // 登入過期：清掉 token，帶回登入頁，登入後再回到現在這一頁
+  if (res.status === 401 && typeof window !== "undefined" && path !== "/api/auth/login") {
+    clearToken();
+    const next = window.location.pathname + window.location.search;
+    window.location.href = `/Login/Login?next=${encodeURIComponent(next)}`;
+  }
   if (!res.ok) {
     throw new Error(data?.message || "發生錯誤，請稍後再試");
   }
@@ -58,8 +77,8 @@ async function apiRequest<T>(
 export const getArticles = (params?: { status?: string; tag?: string }) =>
   apiRequest<Article[]>("/api/articles", { query: params });
 
-export const getArticle = (id: string) =>
-  apiRequest<Article>(`/api/articles/${id}`);
+export const getArticle = (id: string, token?: string) =>
+  apiRequest<Article>(`/api/articles/${id}`, { token });
 
 export const getRelatedArticles = (id: string) =>
   apiRequest<Article[]>(`/api/articles/${id}/related`);
@@ -138,3 +157,52 @@ export const deleteReel = (id: string) =>
 
 export const reorderReels = (ids: string[]) =>
   apiRequest<void>("/api/reels/order", { method: "PUT", body: { ids } });
+
+// ---- 後台登入 ----
+export const login = (username: string, password: string) =>
+  apiRequest<{ token: string; maxAge: number }>("/api/auth/login", {
+    method: "POST",
+    body: { username, password },
+  });
+
+// 確認 token 還有效（伺服器端擋後台頁面時用）
+export const checkSession = (token: string) =>
+  apiRequest<{ ok: true }>("/api/auth/me", { token })
+    .then(() => true)
+    .catch(() => false);
+
+// ---- 山行頻道（YouTube） ----
+export interface Video {
+  _id: string;
+  videoId: string;
+  title: string;
+  order: number;
+}
+
+export const youtubeEmbedUrl = (videoId: string) =>
+  `https://www.youtube-nocookie.com/embed/${videoId}`;
+export const youtubeWatchUrl = (videoId: string) =>
+  `https://www.youtube.com/watch?v=${videoId}`;
+export const youtubeThumbnail = (videoId: string) =>
+  `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`;
+
+export const getVideos = () => apiRequest<Video[]>("/api/videos");
+
+export const createVideo = (payload: { url: string; title: string }) =>
+  apiRequest<Video>("/api/videos", { method: "POST", body: payload });
+
+export const updateVideoTitle = (id: string, title: string) =>
+  apiRequest<Video>(`/api/videos/${id}`, { method: "PATCH", body: { title } });
+
+export const deleteVideo = (id: string) =>
+  apiRequest<void>(`/api/videos/${id}`, { method: "DELETE" });
+
+export const reorderVideos = (ids: string[]) =>
+  apiRequest<void>("/api/videos/order", { method: "PUT", body: { ids } });
+
+// ---- 首頁釘選文章 ----
+export const getPinnedArticles = () => apiRequest<Article[]>("/api/articles/pinned");
+
+// ids 就是完整的釘選清單（含順序），不在裡面的會被取消釘選
+export const setPinnedArticles = (ids: string[]) =>
+  apiRequest<void>("/api/articles/pinned", { method: "PUT", body: { ids } });

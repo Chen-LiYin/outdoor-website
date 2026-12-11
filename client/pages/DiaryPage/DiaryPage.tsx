@@ -28,7 +28,7 @@ export const getServerSideProps: GetServerSideProps<DiaryPageProps> = async () =
 
 export default function DiaryPage({ articles, error, reels }: DiaryPageProps) {
   return (
-    <div className="mx-20">
+    <div className="max-w-6xl mx-auto px-4 md:px-8 mb-16">
       <Head>
         <title key="title">{`日常隨筆｜${SITE_NAME}`}</title>
         <meta key="description" name="description" content="山行之外的日常生活隨筆與心情記錄" />
@@ -44,7 +44,7 @@ export default function DiaryPage({ articles, error, reels }: DiaryPageProps) {
       {!error && articles.length === 0 && (
         <p className="text-center text-gray-500">還沒有文章</p>
       )}
-      <div className="grid md:grid-cols-3 gap-2 grid-cols-1">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-8 md:gap-x-6 md:gap-y-10">
         {articles.map((article) => (
           <DiaryCard
             key={article._id}
