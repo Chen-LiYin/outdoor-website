@@ -1,7 +1,7 @@
-import React from "react";
-import Link from "next/link";
-import { Article } from "../../lib/api";
-import { TagChip } from "../../lib/tags";
+import React from 'react';
+import Link from 'next/link';
+import { Article } from '../../lib/api';
+import { TagChip } from '../../lib/tags';
 
 interface MapSidebarProps {
   articles: Article[];
@@ -10,13 +10,17 @@ interface MapSidebarProps {
 }
 
 function formatDateRange(start: string, end: string) {
-  const startText = new Date(start).toLocaleDateString("zh-TW");
-  const endText = new Date(end).toLocaleDateString("zh-TW");
+  const startText = new Date(start).toLocaleDateString('zh-TW');
+  const endText = new Date(end).toLocaleDateString('zh-TW');
   return startText === endText ? startText : `${startText} ~ ${endText}`;
 }
 
 // 每篇文章只列一次（以前依標籤分組，一篇有三個標籤就會重複出現三次），依活動日期由新到舊
-const MapSidebar = ({ articles, selectedId, onSelectRoute }: MapSidebarProps) => {
+const MapSidebar = ({
+  articles,
+  selectedId,
+  onSelectRoute,
+}: MapSidebarProps) => {
   return (
     <div className="w-full md:w-64 bg-gray-100 md:h-screen shadow-md p-4 rounded-md overflow-y-auto">
       <h2 className="text-lg font-semibold mb-2">
@@ -37,13 +41,13 @@ const MapSidebar = ({ articles, selectedId, onSelectRoute }: MapSidebarProps) =>
               onClick={() => onSelectRoute(article)}
               className={`cursor-pointer p-3 rounded-md text-sm transition ${
                 isSelected
-                  ? "bg-[#fff6e8] ring-1 ring-[#ad864c]"
-                  : "bg-white hover:bg-gray-50"
+                  ? 'bg-[#fff6e8] ring-1 ring-[#ad864c]'
+                  : 'bg-white hover:bg-gray-50'
               }`}
             >
               <p
                 className={`font-semibold ${
-                  isSelected ? "text-[#ad864c]" : "text-gray-900"
+                  isSelected ? 'text-[#ad864c]' : 'text-gray-900'
                 }`}
               >
                 {article.title}
@@ -62,7 +66,7 @@ const MapSidebar = ({ articles, selectedId, onSelectRoute }: MapSidebarProps) =>
               <Link
                 href={`/ArticleDetail/${article._id}`}
                 onClick={(e) => e.stopPropagation()}
-                className="inline-block mt-2 text-xs font-semibold text-[#b04c1e] hover:underline"
+                className="inline-block mt-2 text-xs font-semibold text-[#b04c1e] hover:text-[#752f0f]"
               >
                 閱讀文章 →
               </Link>

@@ -100,3 +100,24 @@ button {
   line-height: 1.5;
   margin: 1.8em 0 0.8em;
 }
+
+/* 山行地圖：常駐顯示在航點旁的名稱（GPXLayer 的 wpt-label） */
+.leaflet-tooltip.wpt-label {
+  background: rgba(255, 255, 255, 0.85);
+  border: none;
+  border-radius: 4px;
+  box-shadow: none;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.leaflet-tooltip.wpt-label::before {
+  display: none;
+}
+
+/* 地圖縮太小時先藏起來，避免名稱疊成一團 */
+.hide-wpt-labels .leaflet-tooltip.wpt-label {
+  display: none;
+}
