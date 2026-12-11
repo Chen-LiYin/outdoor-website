@@ -217,14 +217,14 @@ export default function ArticleTable() {
                       >
                         <a
                           href={`/ArticleForm/ArticleForm?id=${article._id}`}
-                          className="text-[#b04c1e] hover:underline mr-3"
+                          className="text-[#b04c1e] hover:text-[#773313] mr-3"
                         >
                           編輯
                         </a>
                         <button
                           type="button"
                           onClick={() => handleDelete(article._id)}
-                          className="text-red-600 hover:underline"
+                          className="text-red-600 hover:text-red-800"
                         >
                           刪除
                         </button>

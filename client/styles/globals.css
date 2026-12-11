@@ -1,8 +1,8 @@
-@import "tailwindcss/base";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities";
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
 /* @import "react-big-calendar/lib/sass/styles"; */
-@import "react-big-calendar/lib/addons/dragAndDrop/styles";
+@import 'react-big-calendar/lib/addons/dragAndDrop/styles';
 
 html,
 body {
@@ -58,7 +58,7 @@ ul {
 /* 網站全域把 ul 的 padding/list-style 清掉了（給 nav/footer 選單用），
    但 CKEditor 內文的清單需要保留正常縮排跟項目符號才看得出來是清單 */
 .ck-content {
-  --ck-content-font-family: "Noto Serif TC", serif;
+  --ck-content-font-family: 'Noto Serif TC', serif;
 }
 
 .ck-content ul,
@@ -79,26 +79,149 @@ button {
   font-weight: bold;
 }
 
-/* 文章頁的內文排版：只作用在文章頁（.article-body），不影響後台的編輯器 */
+/* 文章頁的內文排版：只作用在文章頁（.article-body），不影響後台的編輯器
+   參考 neticrm.tw、outsiders.com.tw 的文章頁：內文用無襯線字、一般字重，行距 1.7~1.9，段落之間空一行 */
 .article-body {
+  /* 網站的 Noto Serif TC 只載入了 600（半粗體），整篇長文都是粗體襯線字讀起來很吃力；
+     內文改用系統的無襯線字（Mac/iPhone 蘋方、Windows 微軟正黑體），標題才保留網站的襯線字 */
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC',
+    'Microsoft JhengHei', 'Segoe UI', Roboto, sans-serif;
+  font-weight: 400;
+  font-size: 17px;
+  color: #333;
   /* ckeditor5-content.css 預設 1.5，中文長文讀起來太擠 */
-  --ck-content-line-height: 1.9;
-  letter-spacing: 0.02em;
+  --ck-content-line-height: 1.85;
+  letter-spacing: 0.03em;
+  overflow-wrap: break-word;
 }
 
 .article-body p {
-  margin: 0.9em 0;
+  margin: 0 0 1.5em;
+}
+
+.article-body strong {
+  font-weight: 700;
+  color: #222;
+}
+
+/* 標題：保留網站的襯線字；h2 左邊加一條品牌色的線，段落分界一眼就看得出來 */
+.article-body h1,
+.article-body h2,
+.article-body h3 {
+  font-family: 'Noto Serif TC', serif;
+  font-weight: 600;
+  color: #222;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+/* h1：螢光筆效果，只塗在字的下半部。
+   用一條「很粗、往上移」的底線來畫：底線畫在文字後面不會蓋住字，
+   而且會跟著每一行字走，標題很長換行時每一行都有，長度也剛好等於字的寬度 */
+.article-body h1 {
+  font-size: 1.45rem;
+  margin: 2.2em 0 0.9em;
+  text-decoration-line: underline;
+  text-decoration-color: rgba(240, 200, 90, 0.55); /* 螢光筆的顏色，最後一個數字是透明度 */
+  text-decoration-thickness: 0.45em; /* 塗多高：越大塗越滿 */
+  text-underline-offset: -0.3em; /* 往上移進字裡 */
+  text-decoration-skip-ink: none; /* 不要在字的筆畫附近斷開 */
+}
+
+.article-body h2 {
+  font-size: 1.25rem;
+  margin: 2em 0 0.8em;
+  padding-left: 0.6em;
+  border-left: 4px solid #ad864c;
+}
+
+.article-body h3 {
+  font-size: 1.25rem;
+  margin: 1.8em 0 0.7em;
+}
+
+/* 連結：藍色＋細底線，一眼看得出可以點；滑過時加淡藍底色 */
+.article-body a {
+  color: #1a5fb4;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  word-break: break-all; /* 很長的網址才不會撐破版面 */
+  transition: background-color 0.15s;
+}
+
+.article-body a:hover {
+  color: #0f3f7a;
+  background-color: #e8f0fb;
+}
+
+.article-body ul,
+.article-body ol {
+  margin: 0 0 1.5em;
 }
 
 .article-body li {
   margin: 0.4em 0;
 }
 
-.article-body h1,
-.article-body h2,
-.article-body h3 {
-  line-height: 1.5;
-  margin: 1.8em 0 0.8em;
+.article-body li > p {
+  margin: 0;
+}
+
+/* 引用：左邊一條淡色的線＋淺底色 */
+.article-body blockquote {
+  margin: 1.5em 0;
+  padding: 0.8em 1.2em;
+  border-left: 4px solid #d9c6a5;
+  background: #faf6ef;
+  color: #555;
+  font-style: normal;
+}
+
+.article-body blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* 圖片：圓角，跟上下文字多留一點距離 */
+.article-body figure.image {
+  margin: 2em auto;
+}
+
+.article-body figure.image img {
+  border-radius: 6px;
+}
+
+/* 圖片註解：小字、灰色、置中，開頭加「▲」（參考 outsiders 的圖說樣式）
+   CKEditor 預設把註解畫成灰底的表格標題，這裡改掉 */
+.article-body figure.image > figcaption {
+  display: block;
+  caption-side: initial;
+  margin-top: 0.6em;
+  padding: 0;
+  background: none;
+  color: #777;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  text-align: center;
+  outline: none;
+}
+
+.article-body figure.image > figcaption::before {
+  content: '▲ ';
+}
+
+/* 嵌入的影片、Google 我的地圖：滿版寬度 */
+.article-body figure.media {
+  margin: 2em 0;
+  width: 100%;
+}
+
+.article-body figure.media iframe {
+  border-radius: 6px;
+}
+
+.article-body hr {
+  margin: 2.5em 0;
 }
 
 /* 山行地圖：常駐顯示在航點旁的名稱（GPXLayer 的 wpt-label） */
@@ -120,4 +243,20 @@ button {
 /* 地圖縮太小時先藏起來，避免名稱疊成一團 */
 .hide-wpt-labels .leaflet-tooltip.wpt-label {
   display: none;
+}
+
+/* 文章目錄的捲軸：細一點、淡一點，不搶內文的視覺 */
+.toc-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #d4c4a8 transparent;
+}
+.toc-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.toc-scroll::-webkit-scrollbar-thumb {
+  background: #d4c4a8;
+  border-radius: 3px;
+}
+.toc-scroll::-webkit-scrollbar-thumb:hover {
+  background: #ad864c;
 }

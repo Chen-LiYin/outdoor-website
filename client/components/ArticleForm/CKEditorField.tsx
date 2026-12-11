@@ -31,6 +31,7 @@ import {
   ImageResize,
   ImageSizeAttributes,
   ImageTextAlternative,
+  ImageCaption,
   MediaEmbed,
   AutoMediaEmbed,
   HtmlEmbed,
@@ -180,6 +181,7 @@ export default function CKEditorField({ onChange, initialData }) {
             ImageResize,
             ImageSizeAttributes,
             ImageTextAlternative,
+            ImageCaption,
             ServerUploadAdapterPlugin,
             MediaEmbed,
             AutoMediaEmbed,
@@ -250,10 +252,39 @@ export default function CKEditorField({ onChange, initialData }) {
             ],
             supportAllValues: true,
           },
+          mediaEmbed: {
+            // 存檔時把 iframe 直接存進文章 HTML，文章頁才顯示得出來
+            //（預設只存 <oembed url>，前台還要另外寫程式轉換，YouTube 等影片在文章頁會是空白）
+            previewsInData: true,
+            extraProviders: [
+              {
+                // Google 我的地圖（My Maps）：貼上分享連結（.../maps/d/edit?mid=xxx 或 /viewer?mid=xxx）就會嵌入
+                // 地圖要設定成「知道連結的任何人都能查看」，讀者才看得到
+                name: "googleMyMaps",
+                url: /^(?:www\.)?google\.[a-z.]+\/maps\/d\/(?:u\/\d+\/)?(?:edit|viewer|embed)\?(?:.*&)?mid=([\w-]+)/,
+                html: (match: RegExpMatchArray) =>
+                  '<div style="position:relative;padding-bottom:75%;height:0;">' +
+                  `<iframe src="https://www.google.com/maps/d/embed?mid=${match[1]}" ` +
+                  'style="position:absolute;width:100%;height:100%;top:0;left:0;border:0;" ' +
+                  'loading="lazy" allowfullscreen></iframe></div>',
+              },
+            ],
+          },
           image: {
-            toolbar: ["imageStyle:alignLeft", "imageStyle:alignRight", "|", "imageTextAlternative", "resizeImage"],
+            // toggleImageCaption：點圖片後按「註解」按鈕，圖片下方會出現一行可以輸入說明文字的欄位
+            toolbar: [
+              "toggleImageCaption",
+              "imageTextAlternative",
+              "|",
+              "imageStyle:block",
+              "imageStyle:alignLeft",
+              "imageStyle:alignRight",
+              "|",
+              "resizeImage",
+            ],
             styles: {
-              options: ["alignLeft", "alignRight"],
+              // block：圖片單獨一行、置中（文章裡大部分照片用這個最好讀）
+              options: ["block", "alignLeft", "alignRight"],
             },
             resizeUnit: "px",
             upload: {

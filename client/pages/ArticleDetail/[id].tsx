@@ -57,10 +57,24 @@ function addHeadingIds(html: string): { html: string; toc: TocItem[] } {
   return { html: result, toc };
 }
 
+// 文章裡的超連結一律開新分頁，讀者看完連結還回得來；
+// 頁內錨點（# 開頭）不處理。舊文章不用重存，輸出時統一加上
+function openLinksInNewTab(html: string): string {
+  return html.replace(/<a\s([^>]*)>/gi, (match, attrs: string) => {
+    const href = attrs.match(/href\s*=\s*["']([^"']*)["']/i)?.[1];
+    if (!href || href.startsWith('#')) return match;
+    const cleanAttrs = attrs
+      .replace(/\s*target\s*=\s*("[^"]*"|'[^']*')/i, '')
+      .replace(/\s*rel\s*=\s*("[^"]*"|'[^']*')/i, '');
+    // noopener：新分頁不能反過來控制原本這一頁，是開新分頁的標準安全設定
+    return `<a ${cleanAttrs} target="_blank" rel="noopener noreferrer">`;
+  });
+}
+
 // 在伺服器端先把文章抓好再輸出 HTML，搜尋引擎和 FB / LINE 的分享預覽才看得到內文和 meta
-export const getServerSideProps: GetServerSideProps<ArticleDetailProps> = async ({
-  params,
-}) => {
+export const getServerSideProps: GetServerSideProps<
+  ArticleDetailProps
+> = async ({ params }) => {
   const id = params?.id;
   if (typeof id !== 'string') return { notFound: true };
 
@@ -75,7 +89,7 @@ export const getServerSideProps: GetServerSideProps<ArticleDetailProps> = async 
     getRelatedArticles(id).catch(() => [] as Article[]),
     getTags().catch(() => [] as Tag[]),
   ]);
-  const { html, toc } = addHeadingIds(article.content);
+  const { html, toc } = addHeadingIds(openLinksInNewTab(article.content));
 
   return { props: { article, related, contentHtml: html, toc, tags } };
 };
@@ -144,9 +158,12 @@ export default function ArticleDetail({
 
           {toc.length > 0 && (
             <aside className="lg:w-56 shrink-0">
-              <div className="lg:sticky lg:top-24">
-                <p className="font-semibold text-gray-900 mb-3">目錄</p>
-                <ul className="space-y-2.5 text-sm leading-relaxed tracking-wide text-gray-600">
+              {/* 目錄比畫面高時：限制高度為「畫面高度 - 上方 Nav 的空間」，標題固定，清單自己捲動 */}
+              <div className="lg:sticky lg:top-24 lg:flex lg:flex-col lg:max-h-[calc(100vh-8rem)]">
+                <p className="font-semibold text-gray-900 mb-3 shrink-0">
+                  目錄
+                </p>
+                <ul className="toc-scroll space-y-2.5 text-sm leading-relaxed tracking-wide text-gray-600 lg:overflow-y-auto lg:overscroll-contain lg:pr-3">
                   {toc.map((item) => (
                     <li
                       key={item.id}
