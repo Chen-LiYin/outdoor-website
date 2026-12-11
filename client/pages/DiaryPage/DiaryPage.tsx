@@ -1,29 +1,32 @@
 import type { GetServerSideProps } from 'next';
 import Head from 'next/head';
 import DiaryCard from '../../components/DiaryCard';
-import { getArticles, getTags, Article, Tag } from '../../lib/api';
+import InstagramReels from '../../components/InstagramReels';
+import { getArticles, getTags, getReels, Article, Tag, Reel } from '../../lib/api';
 import { SITE_NAME } from '../../lib/seo';
 
 interface DiaryPageProps {
   articles: Article[];
   error: string;
   tags: Tag[];
+  reels: Reel[];
 }
 
 // 在伺服器端先抓好文章列表，搜尋引擎才看得到每篇文章的標題、摘要和連結
 export const getServerSideProps: GetServerSideProps<DiaryPageProps> = async () => {
   try {
-    const [all, tags] = await Promise.all([
+    const [all, tags, reels] = await Promise.all([
       getArticles({ status: 'published', tag: 'diary' }),
       getTags().catch(() => [] as Tag[]),
+      getReels().catch(() => [] as Reel[]),
     ]);
-    return { props: { articles: all, error: '', tags } };
+    return { props: { articles: all, error: '', tags, reels } };
   } catch (err) {
-    return { props: { articles: [], error: (err as Error).message, tags: [] } };
+    return { props: { articles: [], error: (err as Error).message, tags: [], reels: [] } };
   }
 };
 
-export default function DiaryPage({ articles, error }: DiaryPageProps) {
+export default function DiaryPage({ articles, error, reels }: DiaryPageProps) {
   return (
     <div className="mx-20">
       <Head>
@@ -54,6 +57,14 @@ export default function DiaryPage({ articles, error }: DiaryPageProps) {
           />
         ))}
       </div>
+      {reels.length > 0 && (
+        <section className="mt-16 mb-12">
+          <h2 className="text-center text-xl mb-6">生活片段</h2>
+          <div className="max-w-5xl mx-auto">
+            <InstagramReels reels={reels} />
+          </div>
+        </section>
+      )}
     </div>
   );
 }

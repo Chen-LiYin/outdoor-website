@@ -116,3 +116,25 @@ export const deleteTag = (id: string) =>
 
 export const reorderTags = (ids: string[]) =>
   apiRequest<void>("/api/tags/order", { method: "PUT", body: { ids } });
+
+export interface Reel {
+  _id: string;
+  shortcode: string;
+  kind: "reel" | "p";
+  caption: string;
+  order: number;
+}
+
+export const getReels = () => apiRequest<Reel[]>("/api/reels");
+
+export const createReel = (payload: { url: string; caption?: string }) =>
+  apiRequest<Reel>("/api/reels", { method: "POST", body: payload });
+
+export const updateReelCaption = (id: string, caption: string) =>
+  apiRequest<Reel>(`/api/reels/${id}`, { method: "PATCH", body: { caption } });
+
+export const deleteReel = (id: string) =>
+  apiRequest<void>(`/api/reels/${id}`, { method: "DELETE" });
+
+export const reorderReels = (ids: string[]) =>
+  apiRequest<void>("/api/reels/order", { method: "PUT", body: { ids } });

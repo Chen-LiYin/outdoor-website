@@ -260,3 +260,9 @@ button {
 .toc-scroll::-webkit-scrollbar-thumb:hover {
   background: #ad864c;
 }
+
+/* 首頁自我介紹：沿用文章的行距、段落間距，字型用跟網站其他地方一樣的 Noto Serif TC */
+.article-body.about-me {
+  font-family: 'Noto Serif TC', serif;
+  font-weight: 600;
+}

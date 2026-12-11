@@ -3,7 +3,7 @@ import { useRouter } from "next/router";
 import { FaHome } from "react-icons/fa";
 import { MdArticle } from "react-icons/md";
 import { RxVideo } from "react-icons/rx";
-import { FaQuestionCircle, FaTags } from "react-icons/fa";
+import { FaQuestionCircle, FaTags, FaInstagram } from "react-icons/fa";
 
 export default function Sidebar() {
   const router = useRouter();
@@ -43,6 +43,15 @@ export default function Sidebar() {
               >
                 <FaTags className="flex-shrink-0 w-5 h-5 text-gray-500 transition duration-75  group-hover:text-gray-900 " />
                 <span className="flex-1 ml-3 whitespace-nowrap">標籤管理</span>
+              </a>
+            </li>
+            <li>
+              <a
+                onClick={() => router.push("?tab=IG影片管理")}
+                className="flex items-center p-2 focus:bg-gray-200 text-gray-900 rounded-lg  hover:bg-gray-100  group"
+              >
+                <FaInstagram className="flex-shrink-0 w-5 h-5 text-gray-500 transition duration-75  group-hover:text-gray-900 " />
+                <span className="flex-1 ml-3 whitespace-nowrap">IG 影片管理</span>
               </a>
             </li>
             <li>

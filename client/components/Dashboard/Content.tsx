@@ -4,6 +4,7 @@ import ArticleTable from "./ArticleTable";
 import VedioTable from "./VedioTable";
 import QATable from "./QATable";
 import TagTable from "./TagTable";
+import ReelTable from "./ReelTable";
 
 export default function Content() {
   const router = useRouter();
@@ -19,6 +20,8 @@ export default function Content() {
         return <QATable />;
       case "標籤管理":
         return <TagTable />;
+      case "IG影片管理":
+        return <ReelTable />;
       default:
         return;
     }
