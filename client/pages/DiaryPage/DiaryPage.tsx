@@ -5,6 +5,7 @@ import InstagramReels from '../../components/InstagramReels';
 import { getArticles, getTags, getReels, Article, Tag, Reel } from '../../lib/api';
 import { cachePublicPage } from '../../lib/pageCache';
 import { SITE_NAME } from '../../lib/seo';
+import PageTitle from '../../components/PageTitle';
 
 interface DiaryPageProps {
   articles: Article[];
@@ -40,9 +41,7 @@ export default function DiaryPage({ articles, error, reels }: DiaryPageProps) {
         <meta key="og:description" property="og:description" content="山行之外的日常生活隨筆與心情記錄" />
       </Head>
       <div className="flex justify-center mt-4 mb-3 items-center">
-        <h1 className="text-center text-xl m-2 border-b p-2 border-gray-900/10">
-          日常隨筆
-        </h1>
+        <PageTitle as="h1" zh="日常隨筆" en="Daily Notes" className="m-2 pb-3 border-b border-gray-900/10 w-full max-w-xs mx-auto" />
       </div>
       {error && <p className="text-center text-red-600">{error}</p>}
       {!error && articles.length === 0 && (
@@ -63,7 +62,7 @@ export default function DiaryPage({ articles, error, reels }: DiaryPageProps) {
       </div>
       {reels.length > 0 && (
         <section className="mt-16 mb-12">
-          <h2 className="text-center text-xl mb-6">生活片段</h2>
+          <PageTitle zh="生活片段" en="Little Moments" className="mb-8" />
           <div className="max-w-5xl mx-auto">
             <InstagramReels reels={reels} />
           </div>

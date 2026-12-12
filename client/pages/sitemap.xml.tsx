@@ -9,6 +9,7 @@ const STATIC_PATHS = [
   '/MapPage/MapPage',
   '/VedioPage/VedioPage',
   '/EuropePage/EuropePage',
+  '/DivingPage/DivingPage',
   '/QAPage/QAPage',
 ];
 

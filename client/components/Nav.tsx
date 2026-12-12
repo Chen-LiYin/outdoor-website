@@ -4,6 +4,19 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import { getToken, clearToken } from "../lib/authToken";
 
+// 導覽列的項目：中文＋英文小字
+// fullReload：原本就用一般 <a> 整頁重新載入的頁面（例如地圖頁），維持原本的行為
+const NAV_ITEMS = [
+  { href: "/", zh: "活動總覽", en: "Home" },
+  { href: "/RecordPage/RecordPage", zh: "山行日誌", en: "Mountain Journal" },
+  { href: "/MapPage/MapPage", zh: "山行地圖", en: "Trail Map", fullReload: true },
+  { href: "/VedioPage/VedioPage", zh: "山行頻道", en: "Trail Films", fullReload: true },
+  { href: "/DivingPage/DivingPage", zh: "潛行日誌", en: "Dive Log", fullReload: true },
+  { href: "/EuropePage/EuropePage", zh: "歐洲日誌", en: "Europe Diary", fullReload: true },
+  { href: "/DiaryPage/DiaryPage", zh: "日常隨筆", en: "Daily Notes", fullReload: true },
+  { href: "/QAPage/QAPage", zh: "問題解惑", en: "Q & A", fullReload: true },
+];
+
 export default function Nav() {
   const [isNavExpanded, setIsNavExpanded] = useState(false);
   const [isMobileView, setIsMobileView] = useState(false);
@@ -67,58 +80,34 @@ export default function Nav() {
             } w-full md:block md:w-auto`}
             id="navbar-dropdown"
           >
-            <ul className="flex flex-col md:p-0 mt-4 border justify-center rounded-lg font-semibold bg-gray-50 md:space-x-8 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 md:bg-white ">
-              <li className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100  md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0">
-                <Link href="/">活動總覽</Link>
-              </li>
-              <li>
-                <Link
-                  href="/RecordPage/RecordPage"
-                  className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
-                >
-                  山行日誌
-                </Link>
-              </li>
-              <li>
-                <a
-                  href="/MapPage/MapPage"
-                  className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
-                >
-                  山行地圖
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/VedioPage/VedioPage"
-                  className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
-                >
-                  山行頻道
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/EuropePage/EuropePage"
-                  className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
-                >
-                  歐洲日誌
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/DiaryPage/DiaryPage"
-                  className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
-                >
-                  日常隨筆
-                </a>
-              </li>{" "}
-              <li>
-                <a
-                  href="/QAPage/QAPage"
-                  className="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0 "
-                >
-                  問題解惑
-                </a>
-              </li>
+            <ul className="flex flex-col md:p-0 mt-4 border justify-center rounded-lg font-semibold bg-gray-50 md:space-x-4 lg:space-x-6 xl:space-x-8 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 md:bg-white ">
+              {NAV_ITEMS.map((item) => {
+                const active =
+                  item.href === "/"
+                    ? router.pathname === "/"
+                    : router.pathname.startsWith(item.href);
+                const LinkTag = item.fullReload ? "a" : Link;
+                return (
+                  <li key={item.href}>
+                    <LinkTag
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      // 手機：中文在左、英文在右；電腦：中文在上、英文小字在下
+                      className={`group flex items-baseline justify-between md:flex-col md:items-center py-2 px-3 md:p-0 rounded hover:bg-gray-100 md:hover:bg-transparent ${
+                        active ? "text-[#885f58]" : "text-gray-900"
+                      } md:hover:text-[#885f58]`}
+                    >
+                      <span>{item.zh}</span>
+                      <span
+                        aria-hidden
+                        className="text-[11px] md:text-[10px] font-normal tracking-[0.18em] uppercase leading-none text-[#ad864c] md:mt-1 md:hidden lg:block"
+                      >
+                        {item.en}
+                      </span>
+                    </LinkTag>
+                  </li>
+                );
+              })}
               {isLogin && (
                 <li>
                   <Link

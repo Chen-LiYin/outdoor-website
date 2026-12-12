@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import Script from 'next/script';
 import { FaInstagram } from 'react-icons/fa';
+import PageTitle from './PageTitle';
 
 export const INSTAGRAM_PROFILE = 'https://www.instagram.com/taiwanese_dog/';
 
@@ -11,7 +12,7 @@ const FEED_ID = process.env.NEXT_PUBLIC_BEHOLD_FEED_ID;
 export default function InstagramFeed() {
   return (
     <section className="px-4">
-      <h2 className="text-center text-xl mb-8">Instagram</h2>
+      <PageTitle zh="Instagram" en="Follow Along" className="mb-8" />
       {FEED_ID && (
         <>
           <Script src="https://w.behold.so/widget.js" type="module" strategy="lazyOnload" />

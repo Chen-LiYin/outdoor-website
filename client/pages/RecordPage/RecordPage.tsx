@@ -4,6 +4,7 @@ import DiaryCard from '../../components/DiaryCard';
 import { getArticles, getTags, Article, Tag } from '../../lib/api';
 import { cachePublicPage } from '../../lib/pageCache';
 import { SITE_NAME } from '../../lib/seo';
+import PageTitle from '../../components/PageTitle';
 
 interface RecordPageProps {
   articles: Article[];
@@ -12,7 +13,7 @@ interface RecordPageProps {
 }
 
 // 日常隨筆、歐洲日誌各有自己的頁面，這裡排除掉
-const OWN_PAGE_TAGS = ['diary', 'europe'];
+const OWN_PAGE_TAGS = ['diary', 'europe', 'diving'];
 
 // 在伺服器端先抓好文章列表，搜尋引擎才看得到每篇文章的標題、摘要和連結
 export const getServerSideProps: GetServerSideProps<RecordPageProps> = async ({ res }) => {
@@ -43,9 +44,7 @@ export default function RecordPage({ articles, error }: RecordPageProps) {
         <meta key="og:description" property="og:description" content="登山、健行、溯溪等山行紀錄，包含路線、行程與心得分享" />
       </Head>
       <div className="justify-center mt-4 mb-3 items-center">
-        <h1 className="text-center text-xl m-2 border-b p-2 border-gray-900/10">
-          山行日誌
-        </h1>
+        <PageTitle as="h1" zh="山行日誌" en="Mountain Journal" className="m-2 pb-3 border-b border-gray-900/10 w-full max-w-xs mx-auto" />
       </div>
       {error && <p className="text-center text-red-600">{error}</p>}
       {!error && articles.length === 0 && (

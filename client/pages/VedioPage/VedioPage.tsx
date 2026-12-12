@@ -4,6 +4,7 @@ import VedioCard from "../../components/VedioPage/VedioCard";
 import { getVideos, Video } from "../../lib/api";
 import { cachePublicPage } from "../../lib/pageCache";
 import { SITE_NAME } from "../../lib/seo";
+import PageTitle from "../../components/PageTitle";
 
 interface VedioPageProps {
   videos: Video[];
@@ -31,7 +32,7 @@ export default function VedioPage({ videos, error }: VedioPageProps) {
         <meta key="og:description" property="og:description" content="登山健行的影片紀錄" />
       </Head>
       <div className="flex justify-center mt-4 mb-8">
-        <h1 className="text-center text-xl m-2 border-b p-2 border-gray-900/10">山行頻道</h1>
+        <PageTitle as="h1" zh="山行頻道" en="Trail Films" className="m-2 pb-3 border-b border-gray-900/10 w-full max-w-xs mx-auto" />
       </div>
       {error && <p className="text-center text-red-600">{error}</p>}
       {!error && videos.length === 0 && <p className="text-center text-gray-500">還沒有影片</p>}

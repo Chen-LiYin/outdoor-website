@@ -4,6 +4,7 @@ import DiaryCard from '../../components/DiaryCard';
 import { getArticles, getTags, Article, Tag } from '../../lib/api';
 import { cachePublicPage } from '../../lib/pageCache';
 import { SITE_NAME } from '../../lib/seo';
+import PageTitle from '../../components/PageTitle';
 
 interface EuropePageProps {
   articles: Article[];
@@ -37,9 +38,7 @@ export default function EuropePage({ articles, error }: EuropePageProps) {
         <meta key="og:description" property="og:description" content="歐洲旅行與健行紀錄，包含自駕、路線規劃與旅途心得" />
       </Head>
       <div className="justify-center mt-4 mb-3 items-center">
-        <h1 className="text-center text-xl m-2 border-b p-2 border-gray-900/10">
-          歐洲日誌
-        </h1>
+        <PageTitle as="h1" zh="歐洲日誌" en="Europe Diary" className="m-2 pb-3 border-b border-gray-900/10 w-full max-w-xs mx-auto" />
       </div>
       {error && <p className="text-center text-red-600">{error}</p>}
       {!error && articles.length === 0 && (

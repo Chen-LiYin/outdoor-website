@@ -19,6 +19,18 @@ class MyDocument extends Document {
             href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&display=swap"
             rel="stylesheet"
           ></link>
+          {/* 首頁「關於我」最後的手寫標語（只有這裡用手寫字）。&text= 只下載這句用到的字母，檔案很小；
+              改了 AboutMe.tsx 的 TAGLINE 文字要一起改這裡 */}
+          <link
+            href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap&text=%20%2CDJadefghinorstuv"
+            rel="stylesheet"
+          ></link>
+          {/* 文章內文裡的英文、數字用的襯線字（跟 Noto Serif TC 的英文是同一套設計）。
+              Google Fonts 只會下載英文字母那一份，中文還是用系統字，不會變慢 */}
+          <link
+            href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&display=swap"
+            rel="stylesheet"
+          ></link>
         </Head>
         <body className=" text-black">
           <Main />

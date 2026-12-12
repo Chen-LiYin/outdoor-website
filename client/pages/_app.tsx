@@ -4,6 +4,7 @@ import Nav from "../components/Nav";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import BackToTop from "../components/BackToTop";
+import PageDecor, { articleTheme } from "../components/PageDecor";
 import { MobileProvider } from "../src/MobileContext";
 import { TagsProvider } from "../lib/tags";
 import { useRouter } from "next/router";
@@ -46,7 +47,13 @@ export default function MyApp({ Component, pageProps }) {
           <Header />
           {/* Conditionally render the Nav component */}
           {!isDashboard && <Nav />}
-          <Component {...pageProps} />
+          {/* isolate：讓角落的裝飾（-z-10）留在內容後面，但不會跑到頁面背景後面去 */}
+          <main className="relative isolate">
+            {!isDashboard && (
+              <PageDecor pathname={router.pathname} theme={articleTheme(pageProps.article?.tags)} />
+            )}
+            <Component {...pageProps} />
+          </main>
           {/* Footer */}
           {!isDashboard && <Footer />}
           {!isDashboard && <BackToTop />}

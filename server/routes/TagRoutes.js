@@ -15,13 +15,32 @@ const DEFAULT_TAGS = [
   { value: "diary", label: "日常隨筆" },
 ];
 
-// 這些 value 被頁面拿來篩文章（日常隨筆頁用 diary、歐洲日誌頁用 europe），刪掉頁面就會空掉
-const PROTECTED_VALUES = ["diary", "europe"];
+// 這些 value 被頁面拿來篩文章（日常隨筆頁用 diary、歐洲日誌頁用 europe、潛行日誌頁用 diving），刪掉頁面就會空掉
+const PROTECTED_VALUES = ["diary", "europe", "diving"];
+
+// 頁面專用的標籤：不管資料庫裡有沒有，啟動時都確保存在（已經有的不會被改動）
+// 潛行日誌頁用 diving、歐洲日誌頁用 europe
+const PAGE_TAGS = [
+  { value: "europe", label: "歐洲行" },
+  { value: "diving", label: "潛水" },
+];
 
 async function seedDefaultTags() {
-  if ((await Tag.estimatedDocumentCount()) > 0) return;
-  await Tag.insertMany(DEFAULT_TAGS.map((tag, index) => ({ ...tag, order: index })));
-  console.log("已建立預設標籤");
+  if ((await Tag.estimatedDocumentCount()) === 0) {
+    await Tag.insertMany(DEFAULT_TAGS.map((tag, index) => ({ ...tag, order: index })));
+    console.log("已建立預設標籤");
+  }
+  for (const tag of PAGE_TAGS) {
+    if (await Tag.exists({ value: tag.value })) continue;
+    const last = await Tag.findOne().sort({ order: -1 });
+    try {
+      await Tag.create({ ...tag, order: last ? last.order + 1 : 0 });
+      console.log(`已建立「${tag.label}」標籤`);
+    } catch (error) {
+      // 已經有同名但代碼不同的標籤：不覆蓋，提醒一下就好
+      console.warn(`無法建立「${tag.label}」標籤：${error.message}`);
+    }
+  }
 }
 
 function duplicateLabelMessage(error) {
