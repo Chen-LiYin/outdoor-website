@@ -7,6 +7,11 @@ class MyDocument extends Document {
     return (
       <Html lang="zh-Hant-TW">
         <Head>
+          {/* Google Search Console 驗證網站擁有權用的，驗證通過後也要一直留著，刪掉會失去驗證 */}
+          <meta
+            name="google-site-verification"
+            content="hPNyWPs79cn5UlrvVEmEIhdlD7soZ0fLm1vMoVUNOp0"
+          />
           <link rel="icon" href="/smalllogo.svg" />
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" />
