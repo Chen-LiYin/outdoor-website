@@ -121,10 +121,11 @@ export default function Carousel({
                 background:
                   "linear-gradient(to bottom, rgba(39, 39, 39, 0), rgba(39, 39, 39, 1))",
               }}
-              className="absolute w-full bottom-0 left-0 pt-6 pb-12 px-12 flex-col justify-end  text-white"
+              className="absolute w-full bottom-0 left-0 pt-6 pb-10 md:pb-12 px-6 md:px-12 flex-col justify-end  text-white"
             >
-              <h2 className="text-3xl font-bold pb-2 ">{e.title}</h2>
-              <p className="text-lg pb-2">
+              {/* 手機的標題縮小、最多兩行，才不會蓋住大半張照片 */}
+              <h2 className="text-xl md:text-3xl font-bold pb-1 md:pb-2 leading-snug line-clamp-2">{e.title}</h2>
+              <p className="text-sm md:text-lg pb-2 opacity-90">
                 {new Date(e.start_date).toLocaleDateString("zh-TW")}
               </p>
               {!isMobileView && (
@@ -159,7 +160,8 @@ export default function Carousel({
               aria-label={`第 ${index + 1} 張`}
               key={e._id}
               onClick={() => goToSlide(index)}
-              className={`transition-all cursor-pointer w-1.5 h-1.5 bg-white rounded-full ${currentSlide === index ? "p-1 " : "bg-opacity-50 "}`}
+              // 全站的 button 預設有 padding，這裡要用 p-0 清掉，不然小圓點會被撐成長條
+              className={`p-0 h-2 rounded-full bg-white transition-all cursor-pointer ${currentSlide === index ? "w-5" : "w-2 bg-opacity-50"}`}
             />
           ))}
         </div>

@@ -220,6 +220,25 @@ button {
   border-radius: 6px;
 }
 
+/* 用「嵌入 HTML」貼進來的 iframe（例如 Google 我的地圖）會寫死 width="640" height="480"，
+   手機螢幕比 640px 窄，整個頁面就會被撐寬、跑版。
+   這裡強制寬度跟著內文欄寬走，高度用 4:3 的比例自動算，桌機、手機都剛好 */
+.article-body .raw-html-embed iframe {
+  display: block;
+  width: 100% !important;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border: 0;
+  border-radius: 6px;
+}
+
+/* 其他嵌入的東西（表格、圖片、影片）也不能超出內文寬度 */
+.article-body .raw-html-embed {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 .article-body hr {
   margin: 2.5em 0;
 }
