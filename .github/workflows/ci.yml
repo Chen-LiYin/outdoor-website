@@ -1,0 +1,57 @@
+# 每次 push 到 main（或開 Pull Request）時自動檢查程式碼：
+# - 前台：型別檢查 + 正式版 build，確定 Vercel 部署不會失敗
+# - 後端：安裝套件、檢查語法、確認每個 API 路由都載入得起來
+# Render 設定成「檢查通過才部署」（render.yaml 的 autoDeployTrigger），所以這裡失敗的話後端不會被更新
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# 同一個分支連續 push 時，只跑最新的那一次
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  client:
+    name: 前台（Next.js）
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - name: 型別檢查
+        run: npx tsc --noEmit
+      - name: 正式版 build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+  server:
+    name: 後端（Express）
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - name: 語法檢查
+        run: find . -name "*.js" -not -path "./node_modules/*" -exec node --check {} \;
+      - name: 載入所有 API 路由（不連資料庫）
+        run: node -e 'for (const f of require("fs").readdirSync("routes")) require("./routes/" + f); console.log("routes OK")'

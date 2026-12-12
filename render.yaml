@@ -1,0 +1,31 @@
+# Render 的部署設定（Blueprint）：在 Render 選 New → Blueprint，連到這個 GitHub repo 就會照這裡建立後端
+services:
+  - type: web
+    name: outdoor-website-api
+    runtime: node
+    region: singapore # 亞洲最近的地區；資料庫在東京
+    plan: free
+    rootDir: server # 只有 server 資料夾有變動時才會重新部署
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    # 等 GitHub 的 CI 檢查通過才部署，程式有錯就不會上線
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: TRUST_PROXY
+        value: "1"
+      # 以下是密碼類的設定，不放在 GitHub：第一次建立時 Render 會請你在網頁上填
+      - key: MONGO_URI
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
