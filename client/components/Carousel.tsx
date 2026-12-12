@@ -1,6 +1,6 @@
 import React from "react";
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "react-feather";
 import Link from "next/link";
 import { Article } from "../lib/api";
@@ -24,7 +24,19 @@ export default function Carousel({
   const count = slides.length;
   const currentSlide = count ? position % count : 0;
 
+  // 手機滑動：手指拖曳時照片跟著手指移動（dragX 是目前拖了幾 px），放開後依距離決定換頁或彈回
+  const [dragX, setDragX] = useState(0);
+  const touch = useRef<{
+    x: number;
+    y: number;
+    time: number;
+    axis: "x" | "y" | null; // 先判斷使用者是要左右滑輪播，還是上下捲頁面
+  } | null>(null);
+  const draggingRef = useRef(false);
+  const justSwipedRef = useRef(false);
+
   const next = () => {
+    if (draggingRef.current) return; // 自動播放不要在手指拖曳時突然換頁
     setAnimate(true);
     setPosition((p) => Math.min(p + 1, count));
   };
@@ -60,6 +72,59 @@ export default function Carousel({
     }
   };
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (count < 2) return;
+    const t = e.touches[0];
+    touch.current = { x: t.clientX, y: t.clientY, time: Date.now(), axis: null };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    const start = touch.current;
+    if (!start) return;
+    const t = e.touches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (!start.axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; // 移動太少，還看不出方向
+      start.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (start.axis === "x") {
+        draggingRef.current = true;
+        setAnimate(false);
+      }
+    }
+    if (start.axis !== "x") return; // 上下滑就交給瀏覽器捲動頁面
+    // 第一張再往右拖（前面沒有照片了）加一點阻力
+    setDragX(position === 0 && dx > 0 ? dx * 0.35 : dx);
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = touch.current;
+    touch.current = null;
+    if (!start || start.axis !== "x") return;
+    const width = e.currentTarget.getBoundingClientRect().width;
+    const dx = e.changedTouches[0].clientX - start.x;
+    const speed = Math.abs(dx) / Math.max(1, Date.now() - start.time); // px/ms
+    // 拖超過 1/5 寬，或快速撥一下，就換頁
+    const passed = Math.abs(dx) > width / 5 || (speed > 0.4 && Math.abs(dx) > 30);
+    draggingRef.current = false;
+    justSwipedRef.current = true; // 剛滑完不要觸發點擊進入文章
+    setTimeout(() => (justSwipedRef.current = false), 350);
+    setDragX(0);
+    if (!passed) {
+      setAnimate(true); // 距離不夠，彈回原本那張
+      return;
+    }
+    if (dx < 0) {
+      next();
+    } else if (position > 0) {
+      setAnimate(true);
+      setPosition(position - 1);
+    } else {
+      // 第一張往右滑：先瞬間跳到最後面複製的第一張（帶著目前拖曳的位置），再滑到最後一張
+      prev();
+    }
+  };
+
   // AutoPlay
   useEffect(() => {
     if (slides.length < 2) return;
@@ -83,12 +148,27 @@ export default function Carousel({
   if (slides.length === 0) return null;
 
   return (
-    <div className="overflow-hidden relative">
+    <div
+      className="overflow-hidden relative"
+      // 只讓瀏覽器處理上下捲動，左右滑動交給輪播
+      style={{ touchAction: "pan-y" }}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
+      // 滑動結束時手指放開的位置剛好在照片上，會被當成「點擊」進入文章，這裡擋掉
+      onClickCapture={(e) => {
+        if (justSwipedRef.current) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+    >
       <div
         className="flex rounded-lg w-full"
         style={{
           transition: animate ? "transform 0.7s cubic-bezier(0.65, 0, 0.35, 1)" : "none",
-          transform: `translateX(-${position * 100}%)`,
+          transform: `translateX(calc(-${position * 100}% + ${dragX}px))`,
         }}
         onTransitionEnd={handleTransitionEnd}
       >
