@@ -1,6 +1,7 @@
 const express = require("express");
 const path = require("path");
 const cors = require("cors");
+const compression = require("compression");
 const connectDB = require("./config/db");
 const articleRoutes = require("./routes/ArticleRoutes"); // import the article routes
 const videoRoutes = require("./routes/VideoRoutes");
@@ -33,6 +34,8 @@ app.use(
     origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",").map((s) => s.trim()) : true,
   }),
 );
+// 回應先壓縮（gzip）再送出，文章內容這種大段 HTML 可以縮小到原本的 1/4 左右
+app.use(compression());
 app.use(express.json({ limit: "2mb" })); // 文章內容是 HTML 純文字，2mb 綽綽有餘；真正的圖片走 /api/uploads
 
 //static file serving for uploaded images/gpx
@@ -46,6 +49,9 @@ app.use("/api", (req, res, next) => {
   }
   return requireAdmin(req, res, next);
 });
+
+// 健康檢查：給部署平台和定時喚醒服務（例如 UptimeRobot）用，不碰資料庫，回應很快
+app.get("/healthz", (req, res) => res.send("ok"));
 
 //Routes
 app.use("/api/auth", authRoutes);

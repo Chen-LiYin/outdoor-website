@@ -14,7 +14,9 @@ router.get("/", async (req, res) => {
       filter.status = "published";
     }
     if (req.query.tag) filter.tags = req.query.tag;
-    const articles = await Article.find(filter).sort({ start_date: -1 });
+    // 列表只需要標題、摘要、封面這些欄位，完整內文（content）很大，不用一起送；
+    // lean() 直接回傳純資料，省掉 Mongoose 把每筆包成物件的時間
+    const articles = await Article.find(filter).select("-content").sort({ start_date: -1 }).lean();
     res.json(articles);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -27,7 +29,7 @@ router.get("/pinned", async (req, res) => {
   try {
     const filter = { pin_order: { $ne: null } };
     if (!isAdmin(req)) filter.status = "published";
-    const articles = await Article.find(filter).select("-content").sort({ pin_order: 1 });
+    const articles = await Article.find(filter).select("-content").sort({ pin_order: 1 }).lean();
     res.json(articles);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -61,7 +63,7 @@ router.put("/pinned", async (req, res) => {
 // get related articles (must come before /:id so "related" isn't parsed as an id)
 router.get("/:id/related", async (req, res) => {
   try {
-    const article = await Article.findById(req.params.id);
+    const article = await Article.findById(req.params.id).select("tags").lean();
     if (!article) return res.status(404).json({ message: "Article not found" });
 
     let related = await Article.find({
@@ -69,13 +71,17 @@ router.get("/:id/related", async (req, res) => {
       status: "published",
       tags: { $in: article.tags },
     })
+      .select("-content")
       .sort({ start_date: -1 })
-      .limit(4);
+      .limit(4)
+      .lean();
 
     if (related.length === 0) {
       related = await Article.find({ _id: { $ne: article._id }, status: "published" })
+        .select("-content")
         .sort({ start_date: -1 })
-        .limit(4);
+        .limit(4)
+        .lean();
     }
 
     res.json(related);
@@ -87,7 +93,7 @@ router.get("/:id/related", async (req, res) => {
 //get a single article by id
 router.get("/:id", async (req, res) => {
   try {
-    const article = await Article.findById(req.params.id);
+    const article = await Article.findById(req.params.id).lean();
     // 草稿只有登入後才看得到；沒登入就當作不存在
     if (!article || (article.status !== "published" && !isAdmin(req))) {
       return res.status(404).json({ message: "Article not found" });

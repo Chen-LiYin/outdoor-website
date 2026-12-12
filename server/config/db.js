@@ -5,10 +5,8 @@ dotenv.config();
 
 const connectDB = async () => {
   try {
-    await mongoose.connect(process.env.MONGO_URI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
+    // useNewUrlParser / useUnifiedTopology 在 Mongoose 6 之後已經是預設，不用再傳
+    await mongoose.connect(process.env.MONGO_URI);
     console.log("MongoDB connection SUCCESS");
   } catch (error) {
     console.error("MongoDB connection FAIL");
