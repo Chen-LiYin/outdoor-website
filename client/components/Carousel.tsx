@@ -3,7 +3,6 @@ import Image from "next/image";
 import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "react-feather";
 import Link from "next/link";
-import { useMobile } from "../src/MobileContext";
 import { Article } from "../lib/api";
 
 interface CarouselProps {
@@ -22,7 +21,6 @@ export default function Carousel({
   // 看起來就是無限往同一個方向輪播，不會整排倒退滑回第一張
   const [position, setPosition] = useState(0);
   const [animate, setAnimate] = useState(true);
-  const { isMobileView } = useMobile();
   const count = slides.length;
   const currentSlide = count ? position % count : 0;
 
@@ -87,7 +85,7 @@ export default function Carousel({
   return (
     <div className="overflow-hidden relative">
       <div
-        className={`flex rounded-lg w-full ${isMobileView ? "h-[40vh]" : ""}`}
+        className="flex rounded-lg w-full"
         style={{
           transition: animate ? "transform 0.7s cubic-bezier(0.65, 0, 0.35, 1)" : "none",
           transform: `translateX(-${position * 100}%)`,
@@ -109,9 +107,10 @@ export default function Carousel({
               src={e.image}
               unoptimized
               priority={index === 0}
-              className={`rounded-lg ${
-                isMobileView ? "h-[400px] " : "lg:h-[700px] md:h-[700px] "
-              } w-full object-cover object-center`}
+              // 手機：照片照 4:3 的比例顯示，螢幕越寬照片越高，不會因為固定高度被切成扁長條；
+              // 對焦點放在畫面偏下（65%），人物通常在照片下半部，裁切時才不會把人切掉
+              // 電腦：維持 700px 高、置中裁切
+              className="rounded-lg w-full aspect-[4/3] h-auto object-cover object-[50%_65%] md:aspect-auto md:h-[700px] md:object-center"
               width={1030}
               height={900}
               alt={e.title}
@@ -128,9 +127,10 @@ export default function Carousel({
               <p className="text-sm md:text-lg pb-2 opacity-90">
                 {new Date(e.start_date).toLocaleDateString("zh-TW")}
               </p>
-              {!isMobileView && (
+              {/* 摘要只在電腦版顯示；用 CSS 判斷，手機剛打開時才不會先閃出摘要再消失 */}
+              <div className="hidden md:block">
                 <p className="text-lg line-clamp-3">{e.summary}</p>
-              )}
+              </div>
             </div>
           </Link>
         ))}
