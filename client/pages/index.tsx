@@ -4,6 +4,7 @@ import AboutMe from '../components/AboutMe';
 import InstagramFeed from '../components/InstagramFeed';
 import type { GetServerSideProps } from 'next';
 import { getArticles, getPinnedArticles, Article } from '../lib/api';
+import { cachePublicPage } from '../lib/pageCache';
 
 interface HomeProps {
   carouselArticles: Article[];
@@ -12,14 +13,20 @@ interface HomeProps {
 const CAROUSEL_COUNT = 5;
 
 // 輪播：有釘選文章就照後台「首頁釘選」的順序顯示；一篇都沒釘選時，自動顯示最新的幾篇
-export const getServerSideProps: GetServerSideProps<HomeProps> = async () => {
-  const pinned = await getPinnedArticles().catch(() => [] as Article[]);
-  if (pinned.length > 0) return { props: { carouselArticles: pinned } };
-
-  const articles = await getArticles({ status: 'published' }).catch(
-    () => [] as Article[],
-  );
-  return { props: { carouselArticles: articles.slice(0, CAROUSEL_COUNT) } };
+export const getServerSideProps: GetServerSideProps<HomeProps> = async ({ res }) => {
+  try {
+    const pinned = await getPinnedArticles();
+    if (pinned.length > 0) {
+      cachePublicPage(res);
+      return { props: { carouselArticles: pinned } };
+    }
+    const articles = await getArticles({ status: 'published' });
+    cachePublicPage(res);
+    return { props: { carouselArticles: articles.slice(0, CAROUSEL_COUNT) } };
+  } catch {
+    // 後端連不上：先顯示沒有輪播的首頁，而且不暫存，下一個訪客會重新抓
+    return { props: { carouselArticles: [] as Article[] } };
+  }
 };
 
 const Home = ({ carouselArticles }: HomeProps) => {

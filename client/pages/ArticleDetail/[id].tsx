@@ -9,6 +9,7 @@ import {
   Tag,
 } from '../../lib/api';
 import { TOKEN_COOKIE } from '../../lib/authToken';
+import { cachePublicPage } from '../../lib/pageCache';
 import { TagChip } from '../../lib/tags';
 import { SITE_NAME, absoluteUrl } from '../../lib/seo';
 import 'ckeditor5/ckeditor5-content.css';
@@ -75,7 +76,7 @@ function openLinksInNewTab(html: string): string {
 // 在伺服器端先把文章抓好再輸出 HTML，搜尋引擎和 FB / LINE 的分享預覽才看得到內文和 meta
 export const getServerSideProps: GetServerSideProps<
   ArticleDetailProps
-> = async ({ params, req }) => {
+> = async ({ params, req, res }) => {
   const id = params?.id;
   if (typeof id !== 'string') return { notFound: true };
 
@@ -87,10 +88,15 @@ export const getServerSideProps: GetServerSideProps<
     return { notFound: true };
   }
 
-  const [related, tags] = await Promise.all([
-    getRelatedArticles(id).catch(() => [] as Article[]),
-    getTags().catch(() => [] as Tag[]),
+  let related: Article[] = [];
+  let tags: Tag[] = [];
+  let complete = true;
+  [related, tags] = await Promise.all([
+    getRelatedArticles(id).catch(() => ((complete = false), [] as Article[])),
+    getTags().catch(() => ((complete = false), [] as Tag[])),
   ]);
+  // 草稿（只有登入才看得到）絕對不能暫存，不然會被 CDN 給一般讀者看到
+  if (complete && article.status === 'published') cachePublicPage(res);
   const { html, toc } = addHeadingIds(openLinksInNewTab(article.content));
 
   return { props: { article, related, contentHtml: html, toc, tags } };

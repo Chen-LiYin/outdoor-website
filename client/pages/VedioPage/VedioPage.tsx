@@ -2,6 +2,7 @@ import type { GetServerSideProps } from "next";
 import Head from "next/head";
 import VedioCard from "../../components/VedioPage/VedioCard";
 import { getVideos, Video } from "../../lib/api";
+import { cachePublicPage } from "../../lib/pageCache";
 import { SITE_NAME } from "../../lib/seo";
 
 interface VedioPageProps {
@@ -10,9 +11,11 @@ interface VedioPageProps {
 }
 
 // 影片清單在後台「頻道管理」維護，這裡在伺服器端抓好再輸出
-export const getServerSideProps: GetServerSideProps<VedioPageProps> = async () => {
+export const getServerSideProps: GetServerSideProps<VedioPageProps> = async ({ res }) => {
   try {
-    return { props: { videos: await getVideos(), error: "" } };
+    const videos = await getVideos();
+    cachePublicPage(res);
+    return { props: { videos, error: "" } };
   } catch (err) {
     return { props: { videos: [], error: (err as Error).message } };
   }

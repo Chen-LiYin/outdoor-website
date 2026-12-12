@@ -3,6 +3,7 @@ import Head from 'next/head';
 import DiaryCard from '../../components/DiaryCard';
 import InstagramReels from '../../components/InstagramReels';
 import { getArticles, getTags, getReels, Article, Tag, Reel } from '../../lib/api';
+import { cachePublicPage } from '../../lib/pageCache';
 import { SITE_NAME } from '../../lib/seo';
 
 interface DiaryPageProps {
@@ -13,13 +14,16 @@ interface DiaryPageProps {
 }
 
 // 在伺服器端先抓好文章列表，搜尋引擎才看得到每篇文章的標題、摘要和連結
-export const getServerSideProps: GetServerSideProps<DiaryPageProps> = async () => {
+export const getServerSideProps: GetServerSideProps<DiaryPageProps> = async ({ res }) => {
+  // 標籤、IG 影片抓不到時頁面照常顯示，只是這次不暫存，免得把不完整的頁面存起來
+  let complete = true;
   try {
     const [all, tags, reels] = await Promise.all([
       getArticles({ status: 'published', tag: 'diary' }),
-      getTags().catch(() => [] as Tag[]),
-      getReels().catch(() => [] as Reel[]),
+      getTags().catch(() => ((complete = false), [] as Tag[])),
+      getReels().catch(() => ((complete = false), [] as Reel[])),
     ]);
+    if (complete) cachePublicPage(res);
     return { props: { articles: all, error: '', tags, reels } };
   } catch (err) {
     return { props: { articles: [], error: (err as Error).message, tags: [], reels: [] } };

@@ -2,6 +2,7 @@ import type { GetServerSideProps } from 'next';
 import Head from 'next/head';
 import DiaryCard from '../../components/DiaryCard';
 import { getArticles, getTags, Article, Tag } from '../../lib/api';
+import { cachePublicPage } from '../../lib/pageCache';
 import { SITE_NAME } from '../../lib/seo';
 
 interface EuropePageProps {
@@ -11,12 +12,15 @@ interface EuropePageProps {
 }
 
 // 在伺服器端先抓好文章列表，搜尋引擎才看得到每篇文章的標題、摘要和連結
-export const getServerSideProps: GetServerSideProps<EuropePageProps> = async () => {
+export const getServerSideProps: GetServerSideProps<EuropePageProps> = async ({ res }) => {
+  // 標籤、IG 影片抓不到時頁面照常顯示，只是這次不暫存，免得把不完整的頁面存起來
+  let complete = true;
   try {
     const [all, tags] = await Promise.all([
       getArticles({ status: 'published', tag: 'europe' }),
-      getTags().catch(() => [] as Tag[]),
+      getTags().catch(() => ((complete = false), [] as Tag[])),
     ]);
+    if (complete) cachePublicPage(res);
     return { props: { articles: all, error: '', tags } };
   } catch (err) {
     return { props: { articles: [], error: (err as Error).message, tags: [] } };
