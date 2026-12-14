@@ -150,6 +150,17 @@ export default function CKEditorField({ onChange, initialData }) {
         data={initialData ?? ""}
         onReady={(editor) => {
           editorRef.current = editor;
+          // 文章很長往下捲時，CKEditor 的工具列本來就會黏在畫面最上面，
+          // 但網站的導覽列也黏在最上面（z-index 比較高），工具列就被蓋住看不到了。
+          // 這裡量導覽列的高度，讓工具列改黏在導覽列正下方；視窗大小改變時重新量一次
+          const syncOffset = () => {
+            const nav = document.getElementById("site-nav");
+            const top = nav ? nav.getBoundingClientRect().height : 0;
+            editor.ui.viewportOffset = { ...editor.ui.viewportOffset, top };
+          };
+          syncOffset();
+          window.addEventListener("resize", syncOffset);
+          (editor as any).on("destroy", () => window.removeEventListener("resize", syncOffset));
         }}
         config={{
           licenseKey: "GPL",

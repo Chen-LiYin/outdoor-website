@@ -18,121 +18,203 @@ const NAV_ITEMS = [
 ];
 
 export default function Nav() {
-  const [isNavExpanded, setIsNavExpanded] = useState(false);
-  const [isMobileView, setIsMobileView] = useState(false);
+  const [open, setOpen] = useState(false);
   // 有登入才顯示「後台管理」「登出」；一般讀者看不到任何登入相關的連結
   const [isLogin, setIsLogin] = useState(false);
   const router = useRouter();
 
+  const isActive = (href: string) =>
+    href === "/" ? router.pathname === "/" : router.pathname.startsWith(href);
+
   useEffect(() => {
     setIsLogin(Boolean(getToken()));
+    setOpen(false); // 換頁就把手機選單收起來
   }, [router.asPath]);
+
+  // 手機選單打開時：鎖住後面頁面的捲動、按 Esc 收起、視窗拉寬到電腦版也自動收起
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onResize = () => window.innerWidth >= 768 && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [open]);
 
   const handleLogout = () => {
     clearToken();
     setIsLogin(false);
+    setOpen(false);
     router.push("/");
   };
 
-  useEffect(() => {
-    function handleResize() {
-      setIsMobileView(window.innerWidth < 768);
-    }
-
-    window.addEventListener("resize", handleResize);
-    handleResize();
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, []);
-
   return (
-    <div className="flex sticky top-0 z-50 shadow-sm">
-      <nav className="bg-white  border-gray-200  w-full mx-auto">
-        <div
-          className={`flex flex-wrap mx-2 py-3 items-center  ${isMobileView ? "justify-end" : " justify-center"}`}
+    // id="site-nav"：文章編輯器（CKEditorField）會量這條的高度，讓工具列黏在導覽列正下方
+    <header id="site-nav" className="sticky top-0 z-50 bg-white shadow-sm">
+      {/* ===== 手機版：左邊 logo、右邊選單按鈕 ===== */}
+      <div className="md:hidden relative z-20 flex items-center justify-between h-14 px-4 bg-white">
+        <Link href="/" aria-label="回首頁" className="flex items-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.svg" alt="Jerry's Diary" className="h-8 w-auto" />
+        </Link>
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          aria-label={open ? "關閉選單" : "開啟選單"}
+          className="relative w-10 h-10 -mr-2 p-0 rounded-full text-[#3d2a1c] hover:bg-[#f3ece1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ad864c]"
         >
-          <button
-            className="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 "
-            onClick={() => setIsNavExpanded(!isNavExpanded)}
-          >
-            <span className="sr-only">Open main menu</span>
-            <svg
-              className="w-5 h-5"
-              aria-hidden="true"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 17 14"
-            >
-              <path
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M1 1h15M1 7h15M1 13h15"
-              />
-            </svg>
-          </button>
-          <div
-            className={`${
-              isNavExpanded ? "block right-0" : "hidden right-0"
-            } w-full md:block md:w-auto`}
-            id="navbar-dropdown"
-          >
-            <ul className="flex flex-col md:p-0 mt-4 border justify-center rounded-lg font-semibold bg-gray-50 md:space-x-4 lg:space-x-6 xl:space-x-8 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 md:bg-white ">
-              {NAV_ITEMS.map((item) => {
-                const active =
-                  item.href === "/"
-                    ? router.pathname === "/"
-                    : router.pathname.startsWith(item.href);
-                const LinkTag = item.fullReload ? "a" : Link;
-                return (
-                  <li key={item.href}>
-                    <LinkTag
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      // 手機：中文在左、英文在右；電腦：中文在上、英文小字在下
-                      className={`group flex items-baseline justify-between md:flex-col md:items-center py-2 px-3 md:p-0 rounded hover:bg-gray-100 md:hover:bg-transparent ${
-                        active ? "text-[#885f58]" : "text-gray-900"
-                      } md:hover:text-[#885f58]`}
-                    >
-                      <span>{item.zh}</span>
-                      <span
-                        aria-hidden
-                        className="text-[11px] md:text-[10px] font-normal tracking-[0.18em] uppercase leading-none text-[#ad864c] md:mt-1 md:hidden lg:block"
-                      >
-                        {item.en}
-                      </span>
-                    </LinkTag>
-                  </li>
-                );
-              })}
-              {isLogin && (
-                <li>
-                  <Link
-                    href="/Dashboard/Dashboard?tab=文章管理"
-                    className="block mr-4 py-2 px-3 text-red-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0"
+          {/* 三條線，打開時變成 X */}
+          {[-6, 0, 6].map((y, i) => (
+            <span
+              key={i}
+              aria-hidden
+              className="absolute left-1/2 top-1/2 h-[1.5px] w-5 -ml-2.5 bg-current rounded transition-all duration-300"
+              style={{
+                transform: open
+                  ? i === 1
+                    ? "scaleX(0)"
+                    : `rotate(${i === 0 ? 45 : -45}deg)`
+                  : `translateY(${y}px)`,
+                opacity: open && i === 1 ? 0 : 1,
+              }}
+            />
+          ))}
+        </button>
+      </div>
+
+      {/* 手機選單後面的半透明遮罩：點選單以外的地方就收起來 */}
+      <div
+        aria-hidden
+        onClick={() => setOpen(false)}
+        className={`md:hidden fixed inset-0 top-14 z-0 bg-black/30 backdrop-blur-[1px] transition-opacity duration-300 ${
+          open ? "opacity-100" : "opacity-0 pointer-events-none"
+        }`}
+      />
+
+      {/* 手機選單：浮在頁面上方，從導覽列底下展開，不會把頁面往下推 */}
+      <nav
+        id="mobile-menu"
+        aria-label="主選單"
+        className={`md:hidden absolute left-0 right-0 top-full z-10 bg-white shadow-lg rounded-b-2xl overflow-y-auto max-h-[calc(100dvh-3.5rem)] transition-all duration-300 ease-out ${
+          open ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-3 pointer-events-none invisible"
+        }`}
+      >
+        <ul className="px-6 pt-2 pb-6">
+          {NAV_ITEMS.map((item, i) => {
+            const active = isActive(item.href);
+            const LinkTag = item.fullReload ? "a" : Link;
+            return (
+              <li
+                key={item.href}
+                className="border-b border-[#ad864c]/15 last:border-0 transition-all duration-300"
+                style={{
+                  transitionDelay: open ? `${60 + i * 30}ms` : "0ms",
+                  opacity: open ? 1 : 0,
+                  transform: open ? "none" : "translateY(-4px)",
+                }}
+              >
+                <LinkTag
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-baseline justify-between py-3.5 ${
+                    active ? "text-[#885f58]" : "text-gray-900"
+                  }`}
+                >
+                  <span className="flex items-center gap-2 text-base font-semibold">
+                    {/* 目前所在頁面前面一個小圓點 */}
+                    <span
+                      aria-hidden
+                      className={`w-1.5 h-1.5 rounded-full bg-[#ad864c] ${active ? "" : "opacity-0"}`}
+                    />
+                    {item.zh}
+                  </span>
+                  <span
+                    aria-hidden
+                    className="text-[11px] tracking-[0.18em] uppercase text-[#ad864c]"
                   >
-                    後台管理
-                  </Link>
-                </li>
-              )}
-              {isLogin && (
-                <li>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="block w-full text-left mr-4 py-2 px-3 text-red-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-[#885f58] md:p-0"
-                  >
-                    登出
-                  </button>
-                </li>
-              )}
-            </ul>
-          </div>
-        </div>
+                    {item.en}
+                  </span>
+                </LinkTag>
+              </li>
+            );
+          })}
+          {isLogin && (
+            <li className="flex gap-3 pt-4">
+              <Link
+                href="/Dashboard/Dashboard?tab=文章管理"
+                className="flex-1 text-center py-2 rounded-full border border-[#885f58]/40 text-red-900 text-sm font-semibold"
+              >
+                後台管理
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex-1 py-2 rounded-full border border-[#885f58]/40 text-red-900 text-sm font-semibold"
+              >
+                登出
+              </button>
+            </li>
+          )}
+        </ul>
       </nav>
-    </div>
+
+      {/* ===== 電腦版：維持原本的橫排 ===== */}
+      <nav aria-label="主選單" className="hidden md:flex justify-center mx-2 py-3">
+        <ul className="flex flex-row items-start font-semibold md:space-x-4 lg:space-x-6 xl:space-x-8">
+          {NAV_ITEMS.map((item) => {
+            const active = isActive(item.href);
+            const LinkTag = item.fullReload ? "a" : Link;
+            return (
+              <li key={item.href}>
+                <LinkTag
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`group flex flex-col items-center ${
+                    active ? "text-[#885f58]" : "text-gray-900"
+                  } hover:text-[#885f58]`}
+                >
+                  <span>{item.zh}</span>
+                  <span
+                    aria-hidden
+                    className="text-[10px] font-normal tracking-[0.18em] uppercase leading-none text-[#ad864c] mt-1 hidden lg:block"
+                  >
+                    {item.en}
+                  </span>
+                </LinkTag>
+              </li>
+            );
+          })}
+          {isLogin && (
+            <li>
+              <Link
+                href="/Dashboard/Dashboard?tab=文章管理"
+                className="block mr-4 text-red-900 hover:text-[#885f58]"
+              >
+                後台管理
+              </Link>
+            </li>
+          )}
+          {isLogin && (
+            <li>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="block p-0 mr-4 text-red-900 hover:text-[#885f58]"
+              >
+                登出
+              </button>
+            </li>
+          )}
+        </ul>
+      </nav>
+    </header>
   );
 }

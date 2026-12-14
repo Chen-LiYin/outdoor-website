@@ -44,7 +44,7 @@ export default function MyApp({ Component, pageProps }) {
       </Head>
       <MobileProvider>
         <TagsProvider initialTags={pageProps.tags}>
-          <Header />
+          <Header mobileHidden={!isDashboard} />
           {/* Conditionally render the Nav component */}
           {!isDashboard && <Nav />}
           {/* isolate：讓角落的裝飾（-z-10）留在內容後面，但不會跑到頁面背景後面去 */}

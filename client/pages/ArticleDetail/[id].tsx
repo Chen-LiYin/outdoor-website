@@ -147,7 +147,13 @@ export default function ArticleDetail({
         <h1 className="text-2xl md:text-3xl leading-snug font-semibold mt-5 md:mt-6 text-gray-900">
           {article.title}
         </h1>
-        <div className="mt-2 flex items-center gap-3 text-sm text-gray-500">
+        {/* 摘要：標題正下方一段淡色的導言，讓讀者一眼知道這篇在寫什麼 */}
+        {article.summary && (
+          <p className="mt-2 md:mt-3 text-sm md:text-[15px] leading-relaxed text-gray-500">
+            {article.summary}
+          </p>
+        )}
+        <div className="mt-3 flex items-center gap-3 text-sm text-gray-500">
           <time>
             {new Date(article.start_date).toLocaleDateString('zh-TW')} ~{' '}
             {new Date(article.end_date).toLocaleDateString('zh-TW')}
