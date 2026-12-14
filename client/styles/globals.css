@@ -136,9 +136,23 @@ button {
   border-left: 4px solid #ad864c;
 }
 
+/* h3：比 h2 小一階，字改成網站的磚紅色，前面一個金色小菱形；
+   h2 是「左邊一條粗線」的大段落，h3 是段落裡的小重點，一看就分得出層級 */
 .article-body h3 {
-  font-size: 1.25rem;
-  margin: 1.8em 0 0.7em;
+  font-size: 1.1rem;
+  margin: 1.8em 0 0.6em;
+  color: #885f58;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+}
+.article-body h3::before {
+  content: '';
+  flex: none;
+  width: 0.45em;
+  height: 0.45em;
+  background: #ad864c;
+  transform: rotate(45deg) translateY(-0.15em);
 }
 
 /* 連結：藍色＋細底線，一眼看得出可以點；滑過時加淡藍底色 */
@@ -238,6 +252,41 @@ button {
 .article-body .raw-html-embed {
   max-width: 100%;
   overflow-x: auto;
+}
+
+/* 表格：Tailwind 的 reset 會把所有元素的框線設成 0，<table border="1"> 的框線就消失了，
+   所以這裡自己畫：淡金色細框、表頭米色底、手機上字小一點 */
+.article-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2em 0;
+  font-size: 0.95em;
+}
+.article-body th,
+.article-body td {
+  border: 1px solid #e2d6c3;
+  padding: 0.6em 0.9em;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.7;
+}
+.article-body th {
+  background: #f6efe3;
+  color: #3d2a1c;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.article-body tbody tr:nth-child(even) td {
+  background: #fcfaf6;
+}
+@media (max-width: 640px) {
+  .article-body table {
+    font-size: 0.85em;
+  }
+  .article-body th,
+  .article-body td {
+    padding: 0.5em 0.6em;
+  }
 }
 
 .article-body hr {
