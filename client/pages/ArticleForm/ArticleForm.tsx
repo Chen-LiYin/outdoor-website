@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import { requireAdminPage } from "../../lib/requireAdmin";
 import { useRouter } from "next/router";
 import MarkdownEdit from "../../components/ArticleForm/MarkdownEdit";
+import PlacesEditor from "../../components/ArticleForm/PlacesEditor";
+import { MapPlace, getArticlePlaces } from "../../lib/articlePlaces";
 import DatePicker from "react-datepicker";
 import { MdPhotoSizeSelectActual, MdDelete } from "react-icons/md";
 import { FaMapLocationDot } from "react-icons/fa6";
@@ -111,6 +113,7 @@ export default function ArticleForm() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
   const [loadingArticle, setLoadingArticle] = useState(isEditMode);
+  const [places, setPlaces] = useState<MapPlace[]>([]); // 文章地圖的地點
 
   // 編輯模式：載入既有文章資料
   useEffect(() => {
@@ -130,6 +133,7 @@ export default function ArticleForm() {
         }
         setInitialContent(article.content);
         setMarkdownContent(article.content);
+        setPlaces(getArticlePlaces(article));
       })
       .catch((err) => setFormError(err.message))
       .finally(() => setLoadingArticle(false));
@@ -218,6 +222,7 @@ export default function ArticleForm() {
         gpx_file: gpxUrl,
         content: markdownContent,
         status,
+        places,
       };
 
       if (isEditMode) {
@@ -476,6 +481,24 @@ export default function ArticleForm() {
               <MarkdownEdit
                 onChange={handleMarkdownChange}
                 initialData={initialContent}
+              />
+            )}
+          </div>
+
+          {/* 文章地圖：放在內文後面，才能選「綁在哪個標題底下」 */}
+          <div className="border-b border-gray-900/10 pb-12">
+            <h2 className="text-base font-semibold leading-7 text-gray-900">
+              文章地圖
+            </h2>
+            <p className="mt-1 text-sm leading-6 text-gray-600">
+              加入這篇文章去過的地點，讀者看文章時會有對應的互動地圖；不加地點就不會顯示地圖
+            </p>
+            {!loadingArticle && (
+              <PlacesEditor
+                places={places}
+                onChange={setPlaces}
+                contentHtml={markdownContent}
+                gpx={gpxFile ?? existingGpx}
               />
             )}
           </div>

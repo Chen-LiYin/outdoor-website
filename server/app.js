@@ -10,6 +10,7 @@ const uploadRoutes = require("./routes/UploadRoutes");
 const reelRoutes = require("./routes/ReelRoutes");
 const { router: tagRoutes, seedDefaultTags } = require("./routes/TagRoutes");
 const authRoutes = require("./routes/AuthRoutes");
+const geocodeRoutes = require("./routes/GeocodeRoutes");
 const { requireAdmin } = require("./middleware/auth");
 require("dotenv").config();
 
@@ -61,6 +62,7 @@ app.use("/api/qas", qaRoutes);
 app.use("/api/uploads", uploadRoutes);
 app.use("/api/tags", tagRoutes);
 app.use("/api/reels", reelRoutes);
+app.use("/api/geocode", geocodeRoutes);
 
 //start the server
 const PORT = process.env.PORT || 5001;

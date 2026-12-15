@@ -3,6 +3,32 @@ const Article = require("../models/Article");
 const { isAdmin } = require("../middleware/auth");
 const router = express.Router();
 
+// 後台送來的地點清單：只留需要的欄位、座標必須是合理的數字，最多 100 個；
+// 不是陣列（例如舊版前端沒送這個欄位）就回傳 undefined，代表「不要動原本的地點」
+function cleanPlaces(input) {
+  if (!Array.isArray(input)) return undefined;
+  return input
+    .slice(0, 100)
+    .map((p) => ({
+      name: String(p?.name ?? "").trim().slice(0, 120),
+      lat: Number(p?.lat),
+      lng: Number(p?.lng),
+      day: Math.min(60, Math.max(1, Math.round(Number(p?.day) || 1))),
+      anchor: p?.anchor ? String(p.anchor).trim().slice(0, 200) : undefined,
+      note: p?.note ? String(p.note).trim().slice(0, 200) : undefined,
+    }))
+    .filter(
+      (p) =>
+        p.name &&
+        Number.isFinite(p.lat) && Math.abs(p.lat) <= 90 &&
+        Number.isFinite(p.lng) && Math.abs(p.lng) <= 180,
+    )
+    // 依天數排序（同一天維持原本的順序），地圖上的編號才會照著行程走
+    .map((p, i) => ({ p, i }))
+    .sort((a, b) => a.p.day - b.p.day || a.i - b.i)
+    .map(({ p }) => p);
+}
+
 // get all articles (optionally filter by status / tag)
 router.get("/", async (req, res) => {
   try {
@@ -116,6 +142,7 @@ router.post("/", async (req, res) => {
     gpx_file: req.body.gpx_file,
     content: req.body.content,
     status: req.body.status,
+    places: cleanPlaces(req.body.places),
   });
   try {
     const newArticle = await article.save();
@@ -139,6 +166,8 @@ router.patch("/:id", async (req, res) => {
     article.gpx_file = req.body.gpx_file;
     article.content = req.body.content;
     article.status = req.body.status;
+    const places = cleanPlaces(req.body.places);
+    if (places !== undefined) article.places = places;
     const updatedArticle = await article.save();
     res.json(updatedArticle);
   } catch (error) {

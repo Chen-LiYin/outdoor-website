@@ -197,7 +197,9 @@ export default function ArticleTable() {
                     >
                       <th
                         scope="row"
-                        className="px-2 py-3 font-medium text-gray-900 whitespace-nowrap "
+                        // 標題太長就用「…」截斷，滑鼠移上去可以看到完整標題
+                        title={article.title}
+                        className="px-2 py-3 font-medium text-gray-900 max-w-[16rem] truncate"
                       >
                         {article.title}
                       </th>
@@ -209,13 +211,13 @@ export default function ArticleTable() {
                       <td className="px-1 py-3">
                         {new Date(article.end_date).toLocaleDateString('zh-TW')}
                       </td>
-                      <td className="px-2 py-3 max-w-[12rem] truncate">
+                      <td title={article.summary} className="px-2 py-3 max-w-[12rem] truncate">
                         {article.summary}
                       </td>
                       <td className="px-2 py-3">
                         {article.tags.map((t) => tagLabel(t)).join('、')}
                       </td>
-                      <td className="px-2 py-3">
+                      <td className="px-2 py-3 whitespace-nowrap">
                         {article.status === 'draft' ? '草稿' : '已發布'}
                       </td>
                       <td

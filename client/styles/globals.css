@@ -399,3 +399,126 @@ button {
     transition: none;
   }
 }
+
+/* ───────── 文章地圖 ───────── */
+
+/* 地圖上的編號圖釘：每天一個顏色（--pin），對焦的放大、其他的變淡 */
+.trip-pin-wrap {
+  background: none;
+  border: 0;
+}
+.trip-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: var(--pin, #ad864c);
+  color: #fff;
+  font: 600 12px/1 'Source Serif 4', 'Noto Serif TC', serif;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  transition: transform 0.25s, opacity 0.25s;
+}
+.trip-pin-wrap.is-active .trip-pin {
+  transform: scale(1.3);
+}
+.trip-pin-wrap.is-dim .trip-pin {
+  opacity: 0.45;
+}
+
+/* 日期篩選的小膠囊 */
+.trip-day-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid #e2d6c3;
+  background: #fff;
+  color: #4b3b2f;
+  white-space: nowrap;
+  line-height: 1.5;
+}
+.trip-day-pill:disabled {
+  cursor: default;
+}
+.trip-day-pill.is-on {
+  background: #3d2a1c;
+  border-color: #3d2a1c;
+  color: #fff;
+}
+
+/* 手機全螢幕地圖底部的卡片列：隱藏捲軸 */
+.trip-card-strip {
+  scrollbar-width: none;
+}
+.trip-card-strip::-webkit-scrollbar {
+  display: none;
+}
+
+/* 文章標題底下的「地點」小標籤 */
+.article-body .place-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: -0.2em 0 1em;
+}
+.article-body .place-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.2em 0.75em 0.2em 0.25em;
+  border-radius: 9999px;
+  border: 1px solid #e2d6c3;
+  background: #fff;
+  color: #4b3b2f;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.6;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.article-body .place-chip:hover {
+  background: #faf6ef;
+  border-color: #ad864c;
+}
+.article-body .place-chip-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.45em;
+  height: 1.45em;
+  border-radius: 9999px;
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+/* 底圖稍微降低彩度、偏暖，跟網站的米色系比較搭，圖釘和路線也比較跳 */
+.trip-tiles {
+  filter: saturate(0.6) sepia(0.12) brightness(1.03);
+}
+
+/* 文章地圖：常駐在圖釘旁的地點名稱（跟山行地圖的航點名稱同一種樣式） */
+.leaflet-tooltip.trip-label {
+  background: rgba(255, 255, 255, 0.88);
+  border: none;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #3d2a1c;
+  white-space: nowrap;
+}
+.leaflet-tooltip.trip-label::before {
+  display: none;
+}
+.leaflet-tooltip.trip-label.is-hidden {
+  display: none;
+}
+/* 對焦在某一天時，其他天的地點名稱變淡 */
+.leaflet-tooltip.trip-label.is-dim {
+  opacity: 0.4 !important;
+}

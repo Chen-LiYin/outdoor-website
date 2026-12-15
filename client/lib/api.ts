@@ -1,3 +1,4 @@
+import type { MapPlace } from "./articlePlaces";
 import { getToken, clearToken } from "./authToken";
 
 export const API_URL =
@@ -15,6 +16,7 @@ export interface Article {
   content: string;
   status: "draft" | "published";
   pin_order?: number | null; // 首頁釘選順序，null 代表沒釘選
+  places?: MapPlace[]; // 文章地圖的地點（後台編輯文章的「文章地圖」區塊設定）
   createdAt: string;
   updatedAt: string;
 }
@@ -29,6 +31,7 @@ export interface ArticlePayload {
   gpx_file?: string;
   content: string;
   status: "draft" | "published";
+  places?: MapPlace[];
 }
 
 // 所有 API 呼叫的共用入口：組 URL、處理 JSON body、統一錯誤處理都在這裡做一次
@@ -73,6 +76,18 @@ async function apiRequest<T>(
   }
   return data;
 }
+
+export interface GeocodeResult {
+  name: string;
+  label: string; // 完整地址，用來分辨同名的地方
+  lat: number;
+  lng: number;
+  type: string;
+}
+
+// 後台文章地圖：搜尋地名座標（後端轉送 OpenStreetMap，需要登入）
+export const geocode = (q: string) =>
+  apiRequest<GeocodeResult[]>("/api/geocode", { query: { q } });
 
 export const getArticles = (params?: { status?: string; tag?: string }) =>
   apiRequest<Article[]>("/api/articles", { query: params });

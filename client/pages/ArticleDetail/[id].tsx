@@ -13,6 +13,14 @@ import { cachePublicPage } from '../../lib/pageCache';
 import { TagChip } from '../../lib/tags';
 import { SITE_NAME, absoluteUrl } from '../../lib/seo';
 import 'ckeditor5/ckeditor5-content.css';
+import { useCallback, useState } from 'react';
+import { ResolvedPlace, dayColor, getArticlePlaces, sectionDays } from '../../lib/articlePlaces';
+import type { MapFocus } from '../../components/ArticleMap/TripMapCanvas';
+import {
+  TripMapDesktop,
+  TripMapMobile,
+  useIsDesktop,
+} from '../../components/ArticleMap/ArticleTripMap';
 
 interface TocItem {
   id: string;
@@ -26,6 +34,8 @@ interface ArticleDetailProps {
   contentHtml: string;
   toc: TocItem[];
   tags: Tag[];
+  places: ResolvedPlace[];
+  sectionDay: Record<string, number>; // 標題 id → 第幾天，地圖跟著文章捲動時用
 }
 
 function decodeEntities(text: string): string {
@@ -73,6 +83,38 @@ function openLinksInNewTab(html: string): string {
   });
 }
 
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// 文章地圖：把每個地點對應到文章的標題（用標題開頭的文字比對），
+// 並在那個標題底下插入一排「📍 地點」小標籤，點了可以在地圖上看這個點
+function attachPlaces(html: string, toc: TocItem[], places: ReturnType<typeof getArticlePlaces>) {
+  const resolved: ResolvedPlace[] = places.map((p) => ({
+    ...p,
+    headingId: (p.anchor && toc.find((t) => t.text.startsWith(p.anchor!))?.id) || null,
+  }));
+  const groups = new Map<string, number[]>();
+  resolved.forEach((p, i) => {
+    if (p.headingId) groups.set(p.headingId, [...(groups.get(p.headingId) ?? []), i]);
+  });
+  let out = html;
+  groups.forEach((indexes, headingId) => {
+    const chips = indexes
+      .map(
+        (i) =>
+          `<button type="button" class="place-chip" data-place="${i}">` +
+          `<span class="place-chip-num" style="background:${dayColor(resolved[i].day)}">${i + 1}</span>` +
+          `${escapeHtml(resolved[i].name)}</button>`,
+      )
+      .join('');
+    out = out.replace(
+      new RegExp(`(<h([1-3]) id="${headingId}"[^>]*>[\\s\\S]*?</h\\2>)`),
+      `$1<div class="place-chips" aria-label="這一段的地點">${chips}</div>`,
+    );
+  });
+  return { html: out, places: resolved };
+}
+
 // 在伺服器端先把文章抓好再輸出 HTML，搜尋引擎和 FB / LINE 的分享預覽才看得到內文和 meta
 export const getServerSideProps: GetServerSideProps<
   ArticleDetailProps
@@ -97,9 +139,12 @@ export const getServerSideProps: GetServerSideProps<
   ]);
   // 草稿（只有登入才看得到）絕對不能暫存，不然會被 CDN 給一般讀者看到
   if (complete && article.status === 'published') cachePublicPage(res);
-  const { html, toc } = addHeadingIds(openLinksInNewTab(article.content));
+  const { html: withIds, toc } = addHeadingIds(openLinksInNewTab(article.content));
+  const { html, places } = attachPlaces(withIds, toc, getArticlePlaces(article));
 
-  return { props: { article, related, contentHtml: html, toc, tags } };
+  const sectionDay = sectionDays(toc);
+
+  return { props: { article, related, contentHtml: html, toc, tags, places, sectionDay } };
 };
 
 export default function ArticleDetail({
@@ -107,7 +152,26 @@ export default function ArticleDetail({
   related,
   contentHtml,
   toc,
+  places,
+  sectionDay,
 }: ArticleDetailProps) {
+  // 有設定地點、或有附 GPX 軌跡，就顯示文章地圖
+  const gpxUrl = article.gpx_file || null;
+  const hasMap = places.length > 0 || !!gpxUrl;
+  const isDesktop = useIsDesktop();
+  const [mapFocus, setMapFocus] = useState<MapFocus>({ type: 'all' });
+  const [sheetIndex, setSheetIndex] = useState<number | null>(null);
+  const stableSetFocus = useCallback((f: MapFocus) => setMapFocus(f), []);
+
+  // 文章裡的「📍 地點」小標籤：電腦版讓右邊地圖移到這個點；手機版打開全螢幕地圖
+  const handleArticleClick = (e: React.MouseEvent) => {
+    const chip = (e.target as HTMLElement).closest<HTMLElement>('[data-place]');
+    if (!chip) return;
+    const i = Number(chip.dataset.place);
+    if (isDesktop) setMapFocus({ type: 'place', index: i });
+    else setSheetIndex(i);
+  };
+
   const pageTitle = `${article.title}｜${SITE_NAME}`;
 
   return (
@@ -165,21 +229,44 @@ export default function ArticleDetail({
           ))}
         </div>
 
+        {/* 手機、平板：標題下面放一張行程總覽小地圖，點了才打開全螢幕的互動地圖 */}
+        {hasMap && isDesktop === false && (
+          <TripMapMobile places={places} gpxUrl={gpxUrl} sheetIndex={sheetIndex} setSheetIndex={setSheetIndex} />
+        )}
+
         <div className="mt-6 md:mt-10 flex flex-col lg:flex-row gap-6 lg:gap-10">
           <article
             className="ck-content article-body flex-1 min-w-0"
+            onClick={hasMap ? handleArticleClick : undefined}
             dangerouslySetInnerHTML={{ __html: contentHtml }}
           />
 
           {/* 手機、平板：目錄放在文章前面，用淡色框框起來，太長就在框內捲動；電腦：放在右邊並跟著捲動 */}
-          {toc.length > 0 && (
-            <aside className="order-first lg:order-last lg:w-56 shrink-0 rounded-lg bg-gray-50 p-4 lg:bg-transparent lg:p-0">
-              {/* 目錄比畫面高時：限制高度為「畫面高度 - 上方 Nav 的空間」，標題固定，清單自己捲動 */}
-              <div className="flex flex-col max-h-64 lg:max-h-[calc(100vh-8rem)] lg:sticky lg:top-24">
+          {(toc.length > 0 || hasMap) && (
+            <aside
+              className={`order-first lg:order-last shrink-0 rounded-lg bg-gray-50 p-4 lg:bg-transparent lg:p-0 ${
+                hasMap ? 'lg:w-80' : 'lg:w-56'
+              } ${toc.length === 0 ? 'hidden lg:block' : ''}`}
+            >
+              {/* 目錄比畫面高時：限制高度為「畫面高度 - 上方 Nav 的空間」，標題固定，清單自己捲動。
+                  有文章地圖時（電腦版）：地圖在上、目錄在下，一起固定在右邊 */}
+              <div className="flex flex-col max-h-64 lg:max-h-[calc(100vh-7rem)] lg:sticky lg:top-24">
+                {hasMap && isDesktop && (
+                  <TripMapDesktop
+                    places={places}
+                    tocIds={toc.map((t) => t.id)}
+                    sectionDay={sectionDay}
+                    gpxUrl={gpxUrl}
+                    focus={mapFocus}
+                    setFocus={stableSetFocus}
+                  />
+                )}
+                {toc.length > 0 && (
                 <p className="font-semibold text-gray-900 mb-3 shrink-0">
                   目錄
                 </p>
-                <ul className="toc-scroll space-y-2.5 text-sm leading-relaxed tracking-wide text-gray-600 overflow-y-auto overscroll-contain pr-3">
+                )}
+                <ul className="toc-scroll min-h-0 space-y-2.5 text-sm leading-relaxed tracking-wide text-gray-600 overflow-y-auto overscroll-contain pr-3">
                   {toc.map((item) => (
                     <li
                       key={item.id}
