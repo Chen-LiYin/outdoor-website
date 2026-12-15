@@ -173,18 +173,37 @@ export default function ArticleDetail({
   };
 
   const pageTitle = `${article.title}｜${SITE_NAME}`;
+  // 搜尋結果的摘要只會顯示約 120～160 字：把換行壓成一行、太長就截斷，不要整篇簡介塞進去
+  const flatSummary = (article.summary ?? '').replace(/\s+/g, ' ').trim();
+  const metaDescription = flatSummary.length > 150 ? `${flatSummary.slice(0, 150)}…` : flatSummary;
+  const pageUrl = absoluteUrl(`/ArticleDetail/${article._id}`);
+  // 結構化資料：告訴 Google 這是一篇文章（標題、照片、日期、作者），搜尋結果比較有機會顯示大圖與日期。
+  // 「<」要跳脫，避免文章內容裡的文字提早結束 <script>
+  const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: article.title,
+    description: metaDescription,
+    image: [absoluteUrl(article.image)],
+    datePublished: article.createdAt,
+    dateModified: article.updatedAt,
+    author: { '@type': 'Person', name: 'Jerry', url: absoluteUrl('/') },
+    publisher: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/') },
+    mainEntityOfPage: pageUrl,
+    inLanguage: 'zh-Hant-TW',
+  }).replace(/</g, '\\u003c');
 
   return (
     <>
       <Head>
         <title key="title">{pageTitle}</title>
-        <meta key="description" name="description" content={article.summary} />
+        <meta key="description" name="description" content={metaDescription} />
         <meta key="og:type" property="og:type" content="article" />
         <meta key="og:title" property="og:title" content={pageTitle} />
         <meta
           key="og:description"
           property="og:description"
-          content={article.summary}
+          content={metaDescription}
         />
         <meta
           key="og:image"
@@ -194,6 +213,11 @@ export default function ArticleDetail({
         <meta
           property="article:published_time"
           content={new Date(article.start_date).toISOString()}
+        />
+        <script
+          key="ld-json"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd }}
         />
         {/* 草稿不該被搜尋引擎收錄 */}
         {article.status === 'draft' && (
