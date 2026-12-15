@@ -7,10 +7,16 @@ class MyDocument extends Document {
     return (
       <Html lang="zh-Hant-TW">
         <Head>
-          {/* Google Search Console 驗證網站擁有權用的，驗證通過後也要一直留著，刪掉會失去驗證 */}
+          {/* Google Search Console 驗證網站擁有權用的，驗證通過後也要一直留著，刪掉會失去驗證。
+              第一個是舊網址（jerrys-outdoor-diary.vercel.app）的資源，搬家期間「網址變更」還需要它；
+              第二個是新網域 https://jerrysdiary.com/ 的資源 */}
           <meta
             name="google-site-verification"
             content="hPNyWPs79cn5UlrvVEmEIhdlD7soZ0fLm1vMoVUNOp0"
+          />
+          <meta
+            name="google-site-verification"
+            content="HC2A1tbTCLMc2FLot836g0N-yMCJifZeGTGs3VwAung"
           />
           <link rel="icon" href="/smalllogo.svg" />
           <link rel="preconnect" href="https://fonts.googleapis.com" />
