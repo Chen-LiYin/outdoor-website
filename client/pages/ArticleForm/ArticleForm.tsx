@@ -114,6 +114,12 @@ export default function ArticleForm() {
   const [formError, setFormError] = useState("");
   const [loadingArticle, setLoadingArticle] = useState(isEditMode);
   const [places, setPlaces] = useState<MapPlace[]>([]); // 文章地圖的地點
+  const [slug, setSlug] = useState(""); // 網址代稱：/posts/代稱
+  // 只能用英文小寫、數字和「-」（跟後端的規則一樣），不能是 24 碼英數字（會跟文章 id 混淆）
+  const slugError =
+    slug && (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || /^[0-9a-f]{24}$/.test(slug))
+      ? "只能用英文小寫、數字和「-」，例如 dolomites-autumn-road-trip"
+      : "";
 
   // 編輯模式：載入既有文章資料
   useEffect(() => {
@@ -122,6 +128,7 @@ export default function ArticleForm() {
       .then((article) => {
         setTitle(article.title);
         setSummary(article.summary);
+        setSlug(article.slug ?? "");
         setStartDate(new Date(article.start_date));
         setEndDate(new Date(article.end_date));
         setSelectedTagValues(article.tags);
@@ -200,6 +207,10 @@ export default function ArticleForm() {
       setFormError("請填寫標題、摘要與時間");
       return;
     }
+    if (slugError) {
+      setFormError(`網址代稱格式不對：${slugError}`);
+      return;
+    }
     if (!photoFile && !existingImage) {
       setFormError("請上傳封面照片");
       return;
@@ -223,6 +234,7 @@ export default function ArticleForm() {
         content: markdownContent,
         status,
         places,
+        slug,
       };
 
       if (isEditMode) {
@@ -277,6 +289,38 @@ export default function ArticleForm() {
                     />
                   </div>
                 </div>
+              </div>
+              {/* 網址代稱 */}
+              <div className="col-span-full">
+                <label
+                  htmlFor="slug"
+                  className="block text-lg font-medium leading-6 text-gray-900"
+                >
+                  網址代稱
+                </label>
+                <p className="text-sm leading-6 text-gray-600">
+                  文章的網址，用英文小寫和「-」，例如 dolomites-autumn-road-trip。
+                  發布後盡量不要再改（改了舊網址不會自動轉過來）；留空就用文章 id 當網址
+                </p>
+                <div className="mt-2 flex flex-wrap items-center rounded-md shadow-sm ring-1 ring-inset ring-gray-300 sm:max-w-xl">
+                  <span className="pl-3 text-sm text-gray-500 select-none">
+                    jerrysdiary.com/posts/
+                  </span>
+                  <input
+                    id="slug"
+                    type="text"
+                    value={slug}
+                    onChange={(e) =>
+                      // 空白自動換成「-」、大寫轉小寫，打起來比較順
+                      setSlug(e.target.value.toLowerCase().replace(/\s+/g, "-"))
+                    }
+                    spellCheck={false}
+                    autoComplete="off"
+                    className="block min-w-0 flex-1 bg-transparent px-1 py-2 text-gray-900 sm:text-sm sm:leading-6"
+                    placeholder="dolomites-autumn-road-trip"
+                  />
+                </div>
+                {slugError && <p className="mt-1 text-sm text-red-600">{slugError}</p>}
               </div>
               {/* 摘要 */}
               <div className="col-span-full">

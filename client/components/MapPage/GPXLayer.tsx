@@ -6,6 +6,7 @@ import L from "leaflet";
 export interface SelectedRoute {
   url: string;
   articleId?: string;
+  articlePath?: string; // 文章網址（/posts/代稱 或 /ArticleDetail/id）
   title?: string;
 }
 
@@ -232,8 +233,8 @@ const GPXLayer = ({ selectedRoute }: { selectedRoute: SelectedRoute | null }) =>
         const geojson = toggeojson.gpx(gpxXML);
 
         const articleLink =
-          selectedRoute.articleId && selectedRoute.title
-            ? `<a href="/ArticleDetail/${selectedRoute.articleId}" style="color:#b04c1e;font-weight:600;">${escapeHtml(selectedRoute.title)}</a>`
+          selectedRoute.articlePath && selectedRoute.title
+            ? `<a href="${escapeHtml(selectedRoute.articlePath)}" style="color:#b04c1e;font-weight:600;">${escapeHtml(selectedRoute.title)}</a>`
             : "";
 
         // 每天一種顏色；smoothFactor 加大可以簡化畫線時的座標點數量，軌跡點很多的 GPX 會明顯畫得比較快

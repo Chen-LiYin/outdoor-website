@@ -1,11 +1,12 @@
 import React from "react";
 import Link from "next/link";
 import { TagChip } from "../lib/tags";
+import { articlePath } from "../lib/seo";
 
 // 文章卡片：手機一排兩張（參考 outsiders 的列表），手機上只顯示第一個標籤、摘要也比較短
-export default function DiaryCard({ id, title, summary, date, image, tags = [] }) {
+export default function DiaryCard({ id, slug = undefined, title, summary, date, image, tags = [] }) {
   return (
-    <Link href={`/ArticleDetail/${id}`} className="group block h-full">
+    <Link href={articlePath({ _id: id, slug })} className="group block h-full">
       <article className="h-full flex flex-col overflow-hidden rounded-lg bg-white md:shadow md:hover:shadow-lg transition-shadow">
         <div className="overflow-hidden rounded-md md:rounded-none">
           {/* eslint-disable-next-line @next/next/no-img-element */}

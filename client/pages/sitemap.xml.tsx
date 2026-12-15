@@ -1,6 +1,6 @@
 import type { GetServerSideProps } from 'next';
 import { getArticles } from '../lib/api';
-import { absoluteUrl } from '../lib/seo';
+import { absoluteUrl, articlePath } from '../lib/seo';
 
 const STATIC_PATHS = [
   '/',
@@ -30,7 +30,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...STATIC_PATHS.map((path) => urlEntry(path)),
-    ...articles.map((a) => urlEntry(`/ArticleDetail/${a._id}`, a.updatedAt)),
+    ...articles.map((a) => urlEntry(articlePath(a), a.updatedAt)),
     '</urlset>',
   ].join('\n');
 

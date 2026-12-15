@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import MapSidebar from "../../components/MapPage/MapSideBar";
 import { getArticles, Article } from "../../lib/api";
 import { SelectedRoute } from "../../components/MapPage/GPXLayer";
+import { articlePath } from "../../lib/seo";
 
 const Map = dynamic(() => import("../../components/MapPage/Map"), {
   loading: () => <p>A map is loading</p>,
@@ -33,6 +34,7 @@ export default function MapPage() {
     setSelectedRoute({
       url: article.gpx_file!,
       articleId: article._id,
+      articlePath: articlePath(article),
       title: article.title,
     });
   };

@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import { getArticles, deleteArticle, Article } from '../../lib/api';
 import { useTags } from '../../lib/tags';
 import Image from 'next/image';
+import { articlePath } from '../../lib/seo';
 
 export default function ArticleTable() {
   const router = useRouter();
@@ -191,7 +192,7 @@ export default function ArticleTable() {
                     <tr
                       key={article._id}
                       onClick={() =>
-                        router.push(`/ArticleDetail/${article._id}`)
+                        router.push(articlePath(article))
                       }
                       className="border-b hover:bg-slate-50 cursor-pointer"
                     >

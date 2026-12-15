@@ -13,3 +13,8 @@ export function absoluteUrl(path: string): string {
   if (/^https?:\/\//.test(path)) return path;
   return `${SITE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 }
+
+/** 文章的網址：有設定網址代稱就用 /posts/代稱，沒有就用舊的 /ArticleDetail/文章id */
+export function articlePath(article: { _id: string; slug?: string | null }): string {
+  return article.slug ? `/posts/${article.slug}` : `/ArticleDetail/${article._id}`;
+}

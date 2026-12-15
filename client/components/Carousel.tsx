@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "react-feather";
 import Link from "next/link";
 import { Article } from "../lib/api";
+import { articlePath } from "../lib/seo";
 
 interface CarouselProps {
   slides: Article[];
@@ -179,7 +180,7 @@ export default function Carousel({
             // 複製的那張只是動畫用，不要讓鍵盤或螢幕閱讀器讀到兩次
             aria-hidden={index === count || undefined}
             tabIndex={index === count ? -1 : undefined}
-            href={`/ArticleDetail/${e._id}`}
+            href={articlePath(e)}
             className={`w-full relative flex-shrink-0 flex-grow-0 overflow-hidden rounded-lg`}
           >
             {/* 圖片已經由 Cloudinary 壓縮並自動轉 WebP/AVIF，不需要 Next.js 再處理一次 */}

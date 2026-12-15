@@ -49,6 +49,7 @@ export default function DivingPage({ articles, error }: DivingPageProps) {
           <DiaryCard
             key={article._id}
             id={article._id}
+            slug={article.slug}
             title={article.title}
             summary={article.summary}
             image={article.image}

@@ -11,7 +11,7 @@ import {
 import { TOKEN_COOKIE } from '../../lib/authToken';
 import { cachePublicPage } from '../../lib/pageCache';
 import { TagChip } from '../../lib/tags';
-import { SITE_NAME, absoluteUrl } from '../../lib/seo';
+import { SITE_NAME, absoluteUrl, articlePath } from '../../lib/seo';
 import 'ckeditor5/ckeditor5-content.css';
 import { useCallback, useState } from 'react';
 import { ResolvedPlace, dayColor, getArticlePlaces, sectionDays } from '../../lib/articlePlaces';
@@ -118,8 +118,9 @@ function attachPlaces(html: string, toc: TocItem[], places: ReturnType<typeof ge
 // 在伺服器端先把文章抓好再輸出 HTML，搜尋引擎和 FB / LINE 的分享預覽才看得到內文和 meta
 export const getServerSideProps: GetServerSideProps<
   ArticleDetailProps
-> = async ({ params, req, res }) => {
-  const id = params?.id;
+> = async ({ params, req, res, resolvedUrl }) => {
+  // 這個頁面同時給 /ArticleDetail/[id]（舊網址）和 /posts/[slug]（新網址）用，後端兩種都查得到
+  const id = params?.id ?? params?.slug;
   if (typeof id !== 'string') return { notFound: true };
 
   let article: Article;
@@ -128,6 +129,14 @@ export const getServerSideProps: GetServerSideProps<
     article = await getArticle(id, req.cookies[TOKEN_COOKIE]);
   } catch {
     return { notFound: true };
+  }
+
+  // 每篇文章只留一個正式網址：有網址代稱就是 /posts/代稱。從舊網址（文章 id）進來的，
+  // 永久轉址（308）過去，Google 會把收錄和排名轉到新網址，別人分享過的舊連結也不會壞
+  const canonical = articlePath(article);
+  const [path, query] = resolvedUrl.split('?');
+  if (decodeURIComponent(path) !== canonical) {
+    return { redirect: { destination: canonical + (query ? `?${query}` : ''), permanent: true } };
   }
 
   let related: Article[] = [];
@@ -176,7 +185,7 @@ export default function ArticleDetail({
   // 搜尋結果的摘要只會顯示約 120～160 字：把換行壓成一行、太長就截斷，不要整篇簡介塞進去
   const flatSummary = (article.summary ?? '').replace(/\s+/g, ' ').trim();
   const metaDescription = flatSummary.length > 150 ? `${flatSummary.slice(0, 150)}…` : flatSummary;
-  const pageUrl = absoluteUrl(`/ArticleDetail/${article._id}`);
+  const pageUrl = absoluteUrl(articlePath(article));
   // 結構化資料：告訴 Google 這是一篇文章（標題、照片、日期、作者），搜尋結果比較有機會顯示大圖與日期。
   // 「<」要跳脫，避免文章內容裡的文字提早結束 <script>
   const jsonLd = JSON.stringify({
@@ -317,6 +326,7 @@ export default function ArticleDetail({
                 <DiaryCard
                   key={a._id}
                   id={a._id}
+                  slug={a.slug}
                   title={a.title}
                   summary={a.summary}
                   image={a.image}

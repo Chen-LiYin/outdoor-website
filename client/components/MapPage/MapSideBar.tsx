@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Article } from '../../lib/api';
 import { TagChip } from '../../lib/tags';
+import { articlePath } from '../../lib/seo';
 
 interface MapSidebarProps {
   articles: Article[];
@@ -64,7 +65,7 @@ const MapSidebar = ({
               )}
               {/* stopPropagation：點連結是去看文章，不要同時觸發選路線 */}
               <Link
-                href={`/ArticleDetail/${article._id}`}
+                href={articlePath(article)}
                 onClick={(e) => e.stopPropagation()}
                 className="inline-block mt-2 text-xs font-semibold text-[#b04c1e] hover:text-[#752f0f]"
               >

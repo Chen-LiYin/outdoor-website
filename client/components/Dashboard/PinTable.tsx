@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { FaArrowUp, FaArrowDown, FaTimes } from "react-icons/fa";
 import { getArticles, getPinnedArticles, setPinnedArticles, Article } from "../../lib/api";
+import { articlePath } from "../../lib/seo";
 
 const formatDate = (date: string) => new Date(date).toLocaleDateString("zh-TW");
 
@@ -138,7 +139,7 @@ export default function PinTable() {
                   </td>
                   <td className="py-2">
                     <a
-                      href={`/ArticleDetail/${article._id}`}
+                      href={articlePath(article)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-gray-900 hover:underline"

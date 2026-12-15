@@ -464,7 +464,7 @@ export function articleTheme(tags: string[] | undefined): ArticleTheme {
 }
 
 export default function PageDecor({ pathname, theme }: { pathname: string; theme?: ArticleTheme }) {
-  const items = pathname === '/ArticleDetail/[id]' ? ARTICLE_DECOR[theme ?? 'mountain'] : DECOR_BY_PAGE[pathname];
+  const items = pathname === '/ArticleDetail/[id]' || pathname === '/posts/[slug]' ? ARTICLE_DECOR[theme ?? 'mountain'] : DECOR_BY_PAGE[pathname];
   if (!items) return null;
   return (
     <div aria-hidden className="pointer-events-none select-none absolute inset-0 -z-10 overflow-hidden">

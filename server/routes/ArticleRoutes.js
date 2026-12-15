@@ -29,6 +29,23 @@ function cleanPlaces(input) {
     .map(({ p }) => p);
 }
 
+// 網址代稱：空字串代表「不設定」（回傳 undefined，存檔時拿掉這個欄位）
+function cleanSlug(input) {
+  const slug = String(input ?? "").trim().toLowerCase();
+  return slug || undefined;
+}
+
+// 網址上的可以是文章 id（舊網址 /ArticleDetail/6adf…）或網址代稱（/posts/dolomites-…）
+function articleQuery(idOrSlug) {
+  return /^[0-9a-f]{24}$/i.test(idOrSlug) ? { _id: idOrSlug } : { slug: String(idOrSlug).toLowerCase() };
+}
+
+// 存檔失敗時，網址代稱重複要給看得懂的訊息
+function saveErrorMessage(error) {
+  if (error?.code === 11000 && error.keyPattern?.slug) return "這個網址代稱已經被其他文章使用，請換一個";
+  return error.message;
+}
+
 // get all articles (optionally filter by status / tag)
 router.get("/", async (req, res) => {
   try {
@@ -89,7 +106,7 @@ router.put("/pinned", async (req, res) => {
 // get related articles (must come before /:id so "related" isn't parsed as an id)
 router.get("/:id/related", async (req, res) => {
   try {
-    const article = await Article.findById(req.params.id).select("tags").lean();
+    const article = await Article.findOne(articleQuery(req.params.id)).select("tags").lean();
     if (!article) return res.status(404).json({ message: "Article not found" });
 
     let related = await Article.find({
@@ -119,7 +136,7 @@ router.get("/:id/related", async (req, res) => {
 //get a single article by id
 router.get("/:id", async (req, res) => {
   try {
-    const article = await Article.findById(req.params.id).lean();
+    const article = await Article.findOne(articleQuery(req.params.id)).lean();
     // 草稿只有登入後才看得到；沒登入就當作不存在
     if (!article || (article.status !== "published" && !isAdmin(req))) {
       return res.status(404).json({ message: "Article not found" });
@@ -143,12 +160,13 @@ router.post("/", async (req, res) => {
     content: req.body.content,
     status: req.body.status,
     places: cleanPlaces(req.body.places),
+    slug: cleanSlug(req.body.slug),
   });
   try {
     const newArticle = await article.save();
     res.status(201).json(newArticle);
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    res.status(400).json({ message: saveErrorMessage(error) });
   }
 });
 
@@ -168,10 +186,12 @@ router.patch("/:id", async (req, res) => {
     article.status = req.body.status;
     const places = cleanPlaces(req.body.places);
     if (places !== undefined) article.places = places;
+    // 舊版前端沒送 slug 就不要動；送空字串代表清掉
+    if (req.body.slug !== undefined) article.slug = cleanSlug(req.body.slug);
     const updatedArticle = await article.save();
     res.json(updatedArticle);
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    res.status(400).json({ message: saveErrorMessage(error) });
   }
 });
 

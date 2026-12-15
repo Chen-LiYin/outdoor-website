@@ -52,6 +52,7 @@ export default function DiaryPage({ articles, error, reels }: DiaryPageProps) {
           <DiaryCard
             key={article._id}
             id={article._id}
+            slug={article.slug}
             title={article.title}
             summary={article.summary}
             image={article.image}

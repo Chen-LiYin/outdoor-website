@@ -17,6 +17,7 @@ export interface Article {
   status: "draft" | "published";
   pin_order?: number | null; // 首頁釘選順序，null 代表沒釘選
   places?: MapPlace[]; // 文章地圖的地點（後台編輯文章的「文章地圖」區塊設定）
+  slug?: string; // 網址代稱：/posts/代稱
   createdAt: string;
   updatedAt: string;
 }
@@ -32,6 +33,7 @@ export interface ArticlePayload {
   content: string;
   status: "draft" | "published";
   places?: MapPlace[];
+  slug?: string; // 空字串代表不設定
 }
 
 // 所有 API 呼叫的共用入口：組 URL、處理 JSON body、統一錯誤處理都在這裡做一次
