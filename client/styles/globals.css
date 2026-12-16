@@ -249,6 +249,17 @@ button {
 }
 
 /* 其他嵌入的東西（表格、圖片、影片）也不能超出內文寬度 */
+/* 文章照片可以點開放大（有連結的照片點了是開連結，不改游標） */
+.article-body img {
+  cursor: zoom-in;
+}
+.article-body a img {
+  cursor: pointer;
+}
+.article-body .raw-html-embed img {
+  cursor: auto;
+}
+
 /* 後台「上傳影片」放進來的影片：跟圖片一樣撐滿文章寬度 */
 .article-body video {
   display: block;

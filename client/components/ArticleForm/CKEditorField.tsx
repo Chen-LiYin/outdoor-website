@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import MarkdownIt from "markdown-it";
 import { uploadImage, uploadVideo, MAX_VIDEO_SIZE } from "../../lib/api";
@@ -165,6 +165,17 @@ export default function CKEditorField({ onChange, initialData }) {
       setVideoStatus(null);
     }
   };
+  // 上傳中離開頁面（重新整理、按上一頁），影片會傳到一半就斷掉，先跳提醒
+  useEffect(() => {
+    if (videoStatus === null) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [videoStatus === null]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleVideoRef = useRef(handleVideoFile);
   handleVideoRef.current = handleVideoFile;
   const [prompt, setPrompt] = useState("");
@@ -239,12 +250,17 @@ export default function CKEditorField({ onChange, initialData }) {
         </button>
       </div>
       {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
+      {/* 影片上傳進度：固定在畫面右下角，文章很長、捲到下面也看得到 */}
       {videoStatus !== null && (
-        <div className="mb-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
+        <div
+          role="status"
+          className="fixed bottom-4 right-4 z-[60] w-80 max-w-[calc(100vw-2rem)] rounded-lg bg-white px-4 py-3 text-sm text-gray-800 shadow-lg ring-1 ring-black/10"
+        >
+          <p className="mb-1 font-semibold">🎬 上傳影片</p>
           {videoStatus === "processing"
             ? "影片已上傳，Cloudinary 正在轉檔壓縮（30 秒的影片大約要十幾秒到 1 分鐘）…"
             : `影片上傳中… ${Math.round(videoStatus * 100)}%`}
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-amber-200">
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-200">
             <div
               className={`h-full bg-[#b04c1e] transition-all ${videoStatus === "processing" ? "w-full animate-pulse" : ""}`}
               style={videoStatus === "processing" ? undefined : { width: `${Math.round(videoStatus * 100)}%` }}
@@ -252,7 +268,28 @@ export default function CKEditorField({ onChange, initialData }) {
           </div>
         </div>
       )}
-      {videoError && <p className="mb-2 text-sm text-red-600">{videoError}</p>}
+      {/* 影片的錯誤訊息也放右下角：文章捲到下面時，放在編輯器上方會看不到 */}
+      {videoError && videoStatus === null && (
+        <div
+          role="alert"
+          className="fixed bottom-4 right-4 z-[60] w-80 max-w-[calc(100vw-2rem)] rounded-lg bg-white px-4 py-3 text-sm text-red-700 shadow-lg ring-1 ring-red-200"
+        >
+          <div className="flex items-start gap-2">
+            <p className="flex-1">
+              <span className="block font-semibold">🎬 影片沒有上傳成功</span>
+              {videoError}
+            </p>
+            <button
+              type="button"
+              onClick={() => setVideoError("")}
+              aria-label="關閉"
+              className="shrink-0 rounded p-0.5 text-gray-400 hover:text-gray-700"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
 
       <CKEditor
         editor={ClassicEditor}
@@ -272,6 +309,26 @@ export default function CKEditorField({ onChange, initialData }) {
           (editor as any).on("destroy", () => window.removeEventListener("resize", syncOffset));
           // 工具列「上傳影片」選好檔案後
           (editor as any).on("uploadVideo:file", (_evt: any, file: File) => handleVideoRef.current(editor, file));
+          // 直接把影片拖進編輯器、或複製貼上：CKEditor 本身只處理圖片，影片會被默默丟掉，
+          // 這裡攔下來走同一套上傳流程（priority high：比內建的貼上處理先執行）
+          (editor.editing.view.document as any).on(
+            "clipboardInput",
+            (evt: any, data: any) => {
+              const files: File[] = Array.from(data.dataTransfer?.files ?? []);
+              const video = files.find(
+                (f) => f.type.startsWith("video/") || /\.(mov|mp4|m4v|webm|avi|mkv)$/i.test(f.name),
+              );
+              if (!video) return;
+              evt.stop();
+              // 拖曳時插在放開滑鼠的位置
+              if (data.targetRanges?.length) {
+                const range = editor.editing.mapper.toModelRange(data.targetRanges[0]);
+                editor.model.change((writer: any) => writer.setSelection(range));
+              }
+              handleVideoRef.current(editor, video);
+            },
+            { priority: "high" },
+          );
         }}
         config={{
           licenseKey: "GPL",

@@ -14,6 +14,7 @@ import { TagChip } from '../../lib/tags';
 import { SITE_NAME, absoluteUrl, articlePath } from '../../lib/seo';
 import 'ckeditor5/ckeditor5-content.css';
 import { useCallback, useState } from 'react';
+import ImageLightbox, { LightboxImage } from '../../components/ImageLightbox';
 import { ResolvedPlace, dayColor, getArticlePlaces, sectionDays } from '../../lib/articlePlaces';
 import type { MapFocus } from '../../components/ArticleMap/TripMapCanvas';
 import {
@@ -172,13 +173,33 @@ export default function ArticleDetail({
   const [sheetIndex, setSheetIndex] = useState<number | null>(null);
   const stableSetFocus = useCallback((f: MapFocus) => setMapFocus(f), []);
 
-  // 文章裡的「📍 地點」小標籤：電腦版讓右邊地圖移到這個點；手機版打開全螢幕地圖
-  const handleArticleClick = (e: React.MouseEvent) => {
-    const chip = (e.target as HTMLElement).closest<HTMLElement>('[data-place]');
-    if (!chip) return;
-    const i = Number(chip.dataset.place);
-    if (isDesktop) setMapFocus({ type: 'place', index: i });
-    else setSheetIndex(i);
+  const [lightbox, setLightbox] = useState<{ images: LightboxImage[]; index: number } | null>(null);
+
+  const handleArticleClick = (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement;
+
+    // 文章裡的「📍 地點」小標籤：電腦版讓右邊地圖移到這個點；手機版打開全螢幕地圖
+    const chip = target.closest<HTMLElement>('[data-place]');
+    if (chip && hasMap) {
+      const i = Number(chip.dataset.place);
+      if (isDesktop) setMapFocus({ type: 'place', index: i });
+      else setSheetIndex(i);
+      return;
+    }
+
+    // 點照片：放大檢視，可以左右切換整篇文章的照片
+    if (target.tagName === 'IMG') {
+      const imgs = zoomableImages(e.currentTarget);
+      const index = imgs.indexOf(target as HTMLImageElement);
+      if (index < 0) return;
+      setLightbox({
+        index,
+        images: imgs.map((img) => ({
+          src: img.currentSrc || img.src,
+          caption: img.closest('figure')?.querySelector('figcaption')?.textContent?.trim() || img.alt || '',
+        })),
+      });
+    }
   };
 
   const pageTitle = `${article.title}｜${SITE_NAME}`;
@@ -270,7 +291,7 @@ export default function ArticleDetail({
         <div className="mt-6 md:mt-10 flex flex-col lg:flex-row gap-6 lg:gap-10">
           <article
             className="ck-content article-body flex-1 min-w-0"
-            onClick={hasMap ? handleArticleClick : undefined}
+            onClick={handleArticleClick}
             dangerouslySetInnerHTML={{ __html: contentHtml }}
           />
 
@@ -338,6 +359,22 @@ export default function ArticleDetail({
           </div>
         )}
       </div>
+
+      {lightbox && (
+        <ImageLightbox
+          images={lightbox.images}
+          index={lightbox.index}
+          onIndex={(index) => setLightbox((lb) => (lb ? { ...lb, index } : lb))}
+          onClose={() => setLightbox(null)}
+        />
+      )}
     </>
+  );
+}
+
+// 可以放大的照片：一般的文章照片。有連結的照片（點了要開連結）和「嵌入 HTML」裡的東西不算
+function zoomableImages(root: HTMLElement) {
+  return Array.from(root.querySelectorAll('img')).filter(
+    (img) => !img.closest('a') && !img.closest('.raw-html-embed'),
   );
 }

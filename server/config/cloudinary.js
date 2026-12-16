@@ -85,13 +85,20 @@ async function uploadRawBuffer(buffer, options = {}) {
 // 影片：檔案很大（手機 30 秒就 30～150MB），不經過我們的後端（Render 免費方案記憶體只有 512MB），
 // 改成瀏覽器直接傳到 Cloudinary。後端只負責「簽名」：證明這次上傳是登入的管理者允許的，
 // 而且上傳參數（資料夾、轉檔設定）不能被竄改——改了任何一個，Cloudinary 會因為簽名不符而拒絕
+// 轉檔改成「背景（非同步）」處理：大一點的影片（實測 60MB 以上）Cloudinary 不肯在上傳的當下同步轉檔，
+// 會回「Video is too large to process synchronously」。所以先把原檔存起來，再請它在背景產生兩個檔案：
+//   1. 網頁播放用的影片：最長邊 1280px（720p）、自動畫質、H.264 MP4
+//      （iPhone 拍的 HEVC .mov 有些瀏覽器播不了，H.264 MP4 所有瀏覽器都能播）
+//   2. 封面圖：影片第 0 秒的畫面
+// 前端拿到這兩個網址後，會等它們轉好才插進文章
+const VIDEO_EAGER = [
+  "c_limit,h_1280,q_auto,vc_h264,w_1280/mp4",
+  "c_limit,h_1280,q_auto,so_0,w_1280/jpg",
+];
 const VIDEO_UPLOAD_PARAMS = {
   folder: `${FOLDER}/videos`,
-  // 上傳時就轉檔（存的就是轉好的檔案，原檔不保留，空間也省下來）：
-  // 最長邊縮到 1280px（720p）、自動調畫質、轉成 H.264 的 MP4
-  //（iPhone 拍的 HEVC .mov 有些瀏覽器播不了，H.264 MP4 所有瀏覽器都能播）
-  transformation: "c_limit,w_1280,h_1280,q_auto,vc_h264",
-  format: "mp4",
+  eager: VIDEO_EAGER.join("|"),
+  eager_async: true,
 };
 
 function signVideoUpload() {

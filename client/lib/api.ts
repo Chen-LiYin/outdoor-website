@@ -140,13 +140,26 @@ interface VideoSignature {
   cloud_name: string;
   timestamp: number;
   folder: string;
-  transformation: string;
-  format: string;
+  eager: string;
+  eager_async: boolean;
+}
+
+/** 等 Cloudinary 在背景把檔案轉好（網址可以讀到就是好了），最多等 maxMs */
+async function waitUntilReady(url: string, maxMs = 5 * 60 * 1000) {
+  const start = Date.now();
+  while (Date.now() - start < maxMs) {
+    try {
+      const res = await fetch(url, { method: "HEAD", cache: "no-store" });
+      if (res.ok) return true;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+  return false;
 }
 
 /**
  * 上傳影片。onProgress 回報「傳到 Cloudinary」的進度（0～1）；
- * 傳完之後 Cloudinary 還要轉檔，那段時間沒有進度可以回報，進度會停在 1 直到完成
+ * 傳完之後 Cloudinary 在背景轉檔，那段時間沒有進度可以回報，進度會停在 1，等轉好才回傳
  */
 export async function uploadVideo(
   file: File,
@@ -184,13 +197,20 @@ export async function uploadVideo(
     xhr.send(form);
   });
 
-  const url: string = result.secure_url;
+  // eager 的兩個檔案（順序跟後端設定的一樣）：轉好的 720p MP4、封面圖
+  const [video, poster] = (result.eager ?? []).map((e: any) => e.secure_url as string);
+  if (!video || !poster) throw new Error("影片上傳失敗：Cloudinary 沒有回傳轉檔後的網址");
+  // 轉檔在背景進行，等轉好再插進文章，不然讀者（和自己）打開時會是壞掉的影片。
+  // 等太久（超過 5 分鐘）就先插進去，Cloudinary 轉好之後自然就能播了
+  await Promise.all([waitUntilReady(video), waitUntilReady(poster)]);
+
+  // 影片寬高等比例縮到最長邊 1280（跟轉檔設定一樣），讓文章在影片載入前就先留好空間
+  const scale = Math.min(1, 1280 / Math.max(result.width, result.height));
   return {
-    url,
-    // 同一支影片換成 .jpg、加上 so_0（第 0 秒）就是 Cloudinary 自動產生的截圖
-    poster: url.replace("/video/upload/", "/video/upload/so_0,q_auto/").replace(/\.mp4$/, ".jpg"),
-    width: result.width,
-    height: result.height,
+    url: video,
+    poster,
+    width: Math.round(result.width * scale),
+    height: Math.round(result.height * scale),
   };
 }
 
