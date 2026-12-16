@@ -9,8 +9,6 @@ const STATIC_PATHS = [
   '/MapPage/MapPage',
   '/VedioPage/VedioPage',
   '/EuropePage/EuropePage',
-  '/DivingPage/DivingPage',
-  '/QAPage/QAPage',
 ];
 
 function urlEntry(path: string, lastmod?: string): string {

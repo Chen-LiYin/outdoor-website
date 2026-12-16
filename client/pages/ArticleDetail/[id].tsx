@@ -13,7 +13,8 @@ import { cachePublicPage } from '../../lib/pageCache';
 import { TagChip } from '../../lib/tags';
 import { SITE_NAME, absoluteUrl, articlePath } from '../../lib/seo';
 import 'ckeditor5/ckeditor5-content.css';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { TocBar, TocList, useActiveHeading } from '../../components/ArticleToc';
 import ImageLightbox, { LightboxImage } from '../../components/ImageLightbox';
 import { ResolvedPlace, dayColor, getArticlePlaces, sectionDays } from '../../lib/articlePlaces';
 import type { MapFocus } from '../../components/ArticleMap/TripMapCanvas';
@@ -173,6 +174,8 @@ export default function ArticleDetail({
   const [sheetIndex, setSheetIndex] = useState<number | null>(null);
   const stableSetFocus = useCallback((f: MapFocus) => setMapFocus(f), []);
 
+  const articleRef = useRef<HTMLElement>(null);
+  const activeHeading = useActiveHeading(toc.map((t) => t.id));
   const [lightbox, setLightbox] = useState<{ images: LightboxImage[]; index: number } | null>(null);
 
   const handleArticleClick = (e: React.MouseEvent<HTMLElement>) => {
@@ -290,23 +293,29 @@ export default function ArticleDetail({
 
         <div className="mt-6 md:mt-10 flex flex-col lg:flex-row gap-6 lg:gap-10">
           <article
+            ref={articleRef}
             className="ck-content article-body flex-1 min-w-0"
             onClick={handleArticleClick}
             dangerouslySetInnerHTML={{ __html: contentHtml }}
           />
 
-          {/* 手機、平板：目錄放在文章前面，用淡色框框起來，太長就在框內捲動；電腦：放在右邊並跟著捲動 */}
+          {/* 目錄：
+              - 手機、平板：導覽列下方的「目前段落」列＋側邊滑出（TocBar）
+              - 電腦、有文章地圖：一樣用 TocBar，右欄整個給地圖（兩個擠在一起都太小）
+              - 電腦、沒有地圖：目錄放在右欄，跟著捲動，正在讀的段落會標出來 */}
+          {(!isDesktop || hasMap) && <TocBar toc={toc} articleRef={articleRef} />}
           {(toc.length > 0 || hasMap) && (
-            <aside
-              className={`order-first lg:order-last shrink-0 rounded-lg bg-gray-50 p-4 lg:bg-transparent lg:p-0 ${
-                hasMap ? 'lg:w-80' : 'lg:w-56'
-              } ${toc.length === 0 ? 'hidden lg:block' : ''}`}
-            >
-              {/* 目錄比畫面高時：限制高度為「畫面高度 - 上方 Nav 的空間」，標題固定，清單自己捲動。
-                  有文章地圖時（電腦版）：地圖在上、目錄在下，一起固定在右邊 */}
-              <div className="flex flex-col max-h-64 lg:max-h-[calc(100vh-7rem)] lg:sticky lg:top-24">
+            <aside className={`hidden lg:block shrink-0 ${hasMap ? 'lg:w-80' : 'lg:w-56'}`}>
+              {/* 固定在右邊跟著捲動；比畫面高時限制高度，清單自己捲動。
+                  有地圖時上方多了「目前段落」列，要再往下讓一點，地圖才不會被它蓋住 */}
+              <div
+                className={`flex flex-col lg:sticky ${
+                  hasMap ? 'lg:top-32 lg:max-h-[calc(100vh-9rem)]' : 'lg:top-24 lg:max-h-[calc(100vh-7rem)]'
+                }`}
+              >
                 {hasMap && isDesktop && (
                   <TripMapDesktop
+                    mapClassName="h-[min(calc(100vh-17rem),560px)]"
                     places={places}
                     tocIds={toc.map((t) => t.id)}
                     sectionDay={sectionDay}
@@ -315,23 +324,12 @@ export default function ArticleDetail({
                     setFocus={stableSetFocus}
                   />
                 )}
-                {toc.length > 0 && (
-                <p className="font-semibold text-gray-900 mb-3 shrink-0">
-                  目錄
-                </p>
+                {toc.length > 0 && !hasMap && (
+                  <>
+                    <p className="font-semibold text-gray-900 mb-3 shrink-0">目錄</p>
+                    <TocList toc={toc} activeId={activeHeading} className="pr-2" />
+                  </>
                 )}
-                <ul className="toc-scroll min-h-0 space-y-2.5 text-sm leading-relaxed tracking-wide text-gray-600 overflow-y-auto overscroll-contain pr-3">
-                  {toc.map((item) => (
-                    <li
-                      key={item.id}
-                      style={{ paddingLeft: `${(item.level - 1) * 12}px` }}
-                    >
-                      <a href={`#${item.id}`} className="hover:text-[#b04c1e]">
-                        {item.text}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
               </div>
             </aside>
           )}

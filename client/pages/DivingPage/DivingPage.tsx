@@ -36,6 +36,8 @@ export default function DivingPage({ articles, error }: DivingPageProps) {
         <meta key="description" name="description" content="潛水紀錄與海底日誌，包含潛點、行程與心得分享" />
         <meta key="og:title" property="og:title" content={`潛行日誌｜${SITE_NAME}`} />
         <meta key="og:description" property="og:description" content="潛水紀錄與海底日誌，包含潛點、行程與心得分享" />
+        {/* 暫時從導覽列隱藏、還沒有內容：先不給搜尋引擎收錄（要恢復時連同 Nav.tsx 的 hidden、sitemap 一起改回來） */}
+        <meta key="robots" name="robots" content="noindex, follow" />
       </Head>
       <div className="justify-center mt-4 mb-3 items-center">
         <PageTitle as="h1" zh="潛行日誌" en="Dive Log" className="m-2 pb-3 border-b border-gray-900/10 w-full max-w-xs mx-auto" />

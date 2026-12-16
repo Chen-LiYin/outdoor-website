@@ -2,6 +2,7 @@ const express = require("express");
 const Article = require("../models/Article");
 const { isAdmin } = require("../middleware/auth");
 const { notifyArticleChange } = require("../utils/indexNow");
+const Tag = require("../models/Tag");
 const router = express.Router();
 
 // 後台送來的地點清單：只留需要的欄位、座標必須是合理的數字，最多 100 個；
@@ -62,6 +63,94 @@ router.get("/", async (req, res) => {
     // lean() 直接回傳純資料，省掉 Mongoose 把每筆包成物件的時間
     const articles = await Article.find(filter).select("-content").sort({ start_date: -1 }).lean();
     res.json(articles);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// ───────── 搜尋文章 ─────────
+
+const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// 文章內文是 HTML，搜尋結果的摘錄要用純文字
+function htmlToText(html) {
+  return String(html ?? "")
+    .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// 從內文找出第一個關鍵字出現的地方，前後各取一段當摘錄（找不到就用簡介開頭）
+function makeSnippet(text, words, fallback) {
+  const lower = text.toLowerCase();
+  let at = -1;
+  for (const w of words) {
+    const i = lower.indexOf(w.toLowerCase());
+    if (i >= 0 && (at < 0 || i < at)) at = i;
+  }
+  if (at < 0) return String(fallback ?? "").replace(/\s+/g, " ").slice(0, 120);
+  const start = Math.max(0, at - 40);
+  const end = Math.min(text.length, at + 100);
+  return `${start > 0 ? "…" : ""}${text.slice(start, end)}${end < text.length ? "…" : ""}`;
+}
+
+// GET /api/articles/search?q=多洛米蒂 健行
+// 用空白分開的每個關鍵字都要出現（標題、簡介、內文、標籤名稱任一處都算），只搜已發布的文章。
+// 標題命中排最前面，再來是標籤、簡介、內文；同分的新文章在前
+// 要放在 /:id 前面，"search" 才不會被當成文章 id
+router.get("/search", async (req, res) => {
+  try {
+    const q = String(req.query.q ?? "").trim().slice(0, 60);
+    const words = q.split(/\s+/).filter(Boolean).slice(0, 5);
+    if (!words.length) return res.json([]);
+
+    // 標籤存的是代碼（例如 europe），讀者搜的是名稱（歐洲行），先把名稱對應回代碼
+    const tags = await Tag.find().select("value label").lean();
+
+    const conditions = words.map((w) => {
+      const re = new RegExp(escapeRegex(w), "i");
+      const tagValues = tags.filter((t) => re.test(t.label) || re.test(t.value)).map((t) => t.value);
+      return {
+        $or: [
+          { title: re },
+          { summary: re },
+          { content: re },
+          ...(tagValues.length ? [{ tags: { $in: tagValues } }] : []),
+        ],
+      };
+    });
+
+    const articles = await Article.find({ status: "published", $and: conditions })
+      .select("title slug summary image tags start_date end_date content")
+      .sort({ start_date: -1 })
+      .limit(50)
+      .lean();
+
+    const tagLabel = (v) => tags.find((t) => t.value === v)?.label ?? v;
+    const results = articles.map((a) => {
+      const text = htmlToText(a.content);
+      const labels = (a.tags ?? []).map(tagLabel).join(" ");
+      let score = 0;
+      for (const w of words) {
+        const lw = w.toLowerCase();
+        if (a.title.toLowerCase().includes(lw)) score += 10;
+        if (labels.toLowerCase().includes(lw)) score += 5;
+        if (String(a.summary ?? "").toLowerCase().includes(lw)) score += 3;
+        if (text.toLowerCase().includes(lw)) score += 1;
+      }
+      const { content, ...rest } = a; // 內文很大，不回傳，只回傳摘錄
+      return { ...rest, snippet: makeSnippet(text, words, a.summary), score };
+    });
+    // sort 是穩定排序：同分時維持上面「新文章在前」的順序
+    results.sort((x, y) => y.score - x.score);
+    res.json(results);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

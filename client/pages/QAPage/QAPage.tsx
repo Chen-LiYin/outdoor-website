@@ -1,4 +1,5 @@
 import React from "react";
+import Head from "next/head";
 import QAcard from "../QAPage/QAcard";
 
 const QAData = [
@@ -17,6 +18,10 @@ const QAData = [
 export default function QAPage() {
   return (
     <div className="p-8">
+      {/* 暫時從導覽列隱藏：先不給搜尋引擎收錄（要恢復時連同 Nav.tsx 的 hidden、sitemap 一起改回來） */}
+      <Head>
+        <meta key="robots" name="robots" content="noindex, follow" />
+      </Head>
       <div className="bg-white p-4 rounded-lg shadow-xl xl:mx-14 ">
         <div className="justify-center mt-4 mb-3 items-center">
           <p className="text-center text-xl m-2 border-b p-2 border-gray-900/10">

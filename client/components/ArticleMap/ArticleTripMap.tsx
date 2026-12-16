@@ -33,13 +33,19 @@ export function useIsDesktop() {
   return desktop;
 }
 
-/** 捲到文章標題的位置（扣掉置頂導覽列的高度） */
+/** 捲到文章標題的位置（扣掉置頂導覽列、手機版「目前段落」列的高度，標題才不會被蓋住） */
 export function scrollToHeading(headingId: string | null) {
   if (!headingId) return;
   const el = document.getElementById(headingId);
   if (!el) return;
   const nav = document.getElementById('site-nav')?.getBoundingClientRect().height ?? 0;
-  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - nav - 16, behavior: 'smooth' });
+  // 手機版目錄列（components/ArticleToc.tsx）：有顯示的話也要扣掉
+  const bar = document.getElementById('toc-bar');
+  const barHeight = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().height : 0;
+  window.scrollTo({
+    top: el.getBoundingClientRect().top + window.scrollY - nav - barHeight - 16,
+    behavior: 'smooth',
+  });
 }
 
 function DayLegend({
@@ -86,6 +92,7 @@ function DayLegend({
 // ───────────────────────── 電腦版：右欄固定的地圖，跟著文章捲動換對焦 ─────────────────────────
 
 export function TripMapDesktop({
+  mapClassName = 'h-72',
   places,
   tocIds,
   sectionDay,
@@ -93,6 +100,7 @@ export function TripMapDesktop({
   focus,
   setFocus,
 }: {
+  mapClassName?: string; // 地圖高度（右欄只有地圖時可以高一點）
   places: ResolvedPlace[];
   tocIds: string[];
   sectionDay: Record<string, number>; // 標題 id → 屬於第幾天（「D3」標題和它底下的小標題）
@@ -177,7 +185,7 @@ export function TripMapDesktop({
           places={places}
           focus={focus}
           gpxUrl={gpxUrl}
-          className="h-72 rounded-lg border border-[#e2d6c3]"
+          className={`${mapClassName} rounded-lg border border-[#e2d6c3]`}
           onPlaceClick={(i) => {
             jumpTo(places[i].headingId, { type: 'place', index: i });
           }}

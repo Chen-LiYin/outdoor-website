@@ -38,7 +38,9 @@ class MyDocument extends Document {
             rel="stylesheet"
           ></link>
         </Head>
-        <body className=" text-black">
+        {/* 字型也設在 body：照片放大、手機目錄側欄、全螢幕地圖這些是直接掛在 body 底下的（createPortal），
+            不在 _app 那層 font-noto-serif 的 div 裡面，沒設的話會變成系統字型 */}
+        <body className="font-noto-serif text-black">
           <Main />
           <NextScript />
         </body>

@@ -94,6 +94,15 @@ export const geocode = (q: string) =>
 export const getArticles = (params?: { status?: string; tag?: string }) =>
   apiRequest<Article[]>("/api/articles", { query: params });
 
+/** 搜尋結果：文章的基本欄位（沒有內文）＋一段關鍵字附近的摘錄 */
+export interface SearchResult
+  extends Pick<Article, "_id" | "slug" | "title" | "summary" | "image" | "tags" | "start_date" | "end_date"> {
+  snippet: string;
+}
+
+export const searchArticles = (q: string) =>
+  apiRequest<SearchResult[]>("/api/articles/search", { query: { q } });
+
 export const getArticle = (id: string, token?: string) =>
   apiRequest<Article>(`/api/articles/${id}`, { token });
 

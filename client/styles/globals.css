@@ -544,3 +544,10 @@ button {
 .leaflet-tooltip.trip-label.is-dim {
   opacity: 0.4 !important;
 }
+
+/* 搜尋頁的輸入框：藏掉瀏覽器內建的 ✕ 清除按鈕（改用頁面上自己的按鈕，風格跟網站一致） */
+.search-input::-webkit-search-cancel-button,
+.search-input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
