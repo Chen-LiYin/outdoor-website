@@ -1,6 +1,6 @@
 const express = require("express");
 const { uploadImage, uploadGpx } = require("../middleware/upload");
-const { uploadImageBuffer, uploadRawBuffer } = require("../config/cloudinary");
+const { uploadImageBuffer, uploadRawBuffer, signVideoUpload } = require("../config/cloudinary");
 const { compressImage, isHeic } = require("../utils/image");
 const router = express.Router();
 
@@ -32,6 +32,12 @@ router.post("/gpx", (req, res) => {
       res.status(500).json({ message: "GPX 上傳失敗：" + e.message });
     }
   });
+});
+
+// 影片上傳的簽名（瀏覽器拿著簽名直接傳到 Cloudinary，見 config/cloudinary.js 的說明）。
+// 用 POST：app.js 規定 GET 以外的請求都要登入，只有管理者拿得到簽名
+router.post("/video-signature", (req, res) => {
+  res.json(signVideoUpload());
 });
 
 module.exports = router;

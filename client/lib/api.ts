@@ -123,6 +123,77 @@ async function uploadFile(file: File, endpoint: string): Promise<string> {
 export const uploadImage = (file: File) => uploadFile(file, "image");
 export const uploadGpx = (file: File) => uploadFile(file, "gpx");
 
+// ───────── 影片：瀏覽器直接傳到 Cloudinary（不經過後端），後端只給簽名 ─────────
+
+export const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // Cloudinary 免費方案單一影片上限 100MB
+
+export interface UploadedVideo {
+  url: string; // 轉好的 720p H.264 MP4
+  poster: string; // 影片第一格的截圖，當作播放前的封面
+  width: number;
+  height: number;
+}
+
+interface VideoSignature {
+  signature: string;
+  api_key: string;
+  cloud_name: string;
+  timestamp: number;
+  folder: string;
+  transformation: string;
+  format: string;
+}
+
+/**
+ * 上傳影片。onProgress 回報「傳到 Cloudinary」的進度（0～1）；
+ * 傳完之後 Cloudinary 還要轉檔，那段時間沒有進度可以回報，進度會停在 1 直到完成
+ */
+export async function uploadVideo(
+  file: File,
+  onProgress?: (ratio: number) => void,
+): Promise<UploadedVideo> {
+  if (file.size > MAX_VIDEO_SIZE) {
+    throw new Error(`影片太大（${Math.round(file.size / 1024 / 1024)}MB），上限是 100MB`);
+  }
+  const { signature, api_key, cloud_name, ...params } = await apiRequest<VideoSignature>(
+    "/api/uploads/video-signature",
+    { method: "POST" },
+  );
+
+  const form = new FormData();
+  form.append("file", file);
+  form.append("api_key", api_key);
+  form.append("signature", signature);
+  // 簽名時用的參數要原封不動送出去，Cloudinary 才驗得過
+  Object.entries(params).forEach(([k, v]) => form.append(k, String(v)));
+
+  // 用 XMLHttpRequest 而不是 fetch：fetch 拿不到上傳進度
+  const result = await new Promise<any>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `https://api.cloudinary.com/v1_1/${cloud_name}/video/upload`);
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
+    xhr.onload = () => {
+      let data: any = null;
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch {}
+      if (xhr.status >= 200 && xhr.status < 300 && data?.secure_url) resolve(data);
+      else reject(new Error("影片上傳失敗：" + (data?.error?.message ?? `HTTP ${xhr.status}`)));
+    };
+    xhr.onerror = () => reject(new Error("影片上傳失敗：網路連線中斷"));
+    xhr.send(form);
+  });
+
+  const url: string = result.secure_url;
+  return {
+    url,
+    // 同一支影片換成 .jpg、加上 so_0（第 0 秒）就是 Cloudinary 自動產生的截圖
+    poster: url.replace("/video/upload/", "/video/upload/so_0,q_auto/").replace(/\.mp4$/, ".jpg"),
+    width: result.width,
+    height: result.height,
+  };
+}
+
 export interface Tag {
   _id: string;
   value: string;

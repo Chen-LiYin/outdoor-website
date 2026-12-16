@@ -249,6 +249,17 @@ button {
 }
 
 /* 其他嵌入的東西（表格、圖片、影片）也不能超出內文寬度 */
+/* 後台「上傳影片」放進來的影片：跟圖片一樣撐滿文章寬度 */
+.article-body video {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5em 0;
+  border-radius: 6px;
+  background: #000;
+}
+
 .article-body .raw-html-embed {
   max-width: 100%;
   overflow-x: auto;

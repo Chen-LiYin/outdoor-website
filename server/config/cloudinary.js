@@ -82,4 +82,23 @@ async function uploadRawBuffer(buffer, options = {}) {
   return result.secure_url;
 }
 
-module.exports = { cloudinary, uploadImageBuffer, uploadRawBuffer };
+// 影片：檔案很大（手機 30 秒就 30～150MB），不經過我們的後端（Render 免費方案記憶體只有 512MB），
+// 改成瀏覽器直接傳到 Cloudinary。後端只負責「簽名」：證明這次上傳是登入的管理者允許的，
+// 而且上傳參數（資料夾、轉檔設定）不能被竄改——改了任何一個，Cloudinary 會因為簽名不符而拒絕
+const VIDEO_UPLOAD_PARAMS = {
+  folder: `${FOLDER}/videos`,
+  // 上傳時就轉檔（存的就是轉好的檔案，原檔不保留，空間也省下來）：
+  // 最長邊縮到 1280px（720p）、自動調畫質、轉成 H.264 的 MP4
+  //（iPhone 拍的 HEVC .mov 有些瀏覽器播不了，H.264 MP4 所有瀏覽器都能播）
+  transformation: "c_limit,w_1280,h_1280,q_auto,vc_h264",
+  format: "mp4",
+};
+
+function signVideoUpload() {
+  const { api_key, api_secret, cloud_name } = cloudinary.config();
+  const params = { ...VIDEO_UPLOAD_PARAMS, timestamp: Math.round(Date.now() / 1000) };
+  const signature = cloudinary.utils.api_sign_request(params, api_secret);
+  return { ...params, signature, api_key, cloud_name };
+}
+
+module.exports = { cloudinary, uploadImageBuffer, uploadRawBuffer, signVideoUpload };

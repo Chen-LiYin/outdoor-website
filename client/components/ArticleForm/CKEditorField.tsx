@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import MarkdownIt from "markdown-it";
-import { uploadImage } from "../../lib/api";
+import { uploadImage, uploadVideo, MAX_VIDEO_SIZE } from "../../lib/api";
 import {
   ClassicEditor,
   Essentials,
@@ -41,6 +41,7 @@ import {
   SourceEditing,
   PasteFromOffice,
   Fullscreen,
+  FileDialogButtonView,
 } from "ckeditor5";
 
 // Gemini 回傳的是 Markdown（### 標題、**粗體**、* 清單），要轉成 HTML 才能在 CKEditor 裡顯示成正常排版
@@ -70,8 +71,102 @@ function ServerUploadAdapterPlugin(editor: any) {
     new ServerUploadAdapter(loader);
 }
 
+// ───────── 上傳影片 ─────────
+// 工具列的「上傳影片」按鈕：選好檔案後丟一個事件出去，由下面的元件負責上傳（要顯示進度、問設定）
+const VIDEO_ICON =
+  '<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><rect x="2.5" y="5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M13.5 8.5l4-2.3v7.6l-4-2.3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+
+function VideoUploadButtonPlugin(editor: any) {
+  editor.ui.componentFactory.add("uploadVideo", (locale: any) => {
+    // 型別定義的 mixin 推不出 set/on，實際上有（官方範例就是這樣用）
+    const view: any = new FileDialogButtonView(locale);
+    view.set({ acceptedType: "video/*", allowMultipleFiles: false, label: "上傳影片", icon: VIDEO_ICON, tooltip: true });
+    view.on("done", (_evt: any, files: FileList) => {
+      if (files[0]) editor.fire("uploadVideo:file", files[0]);
+    });
+    return view;
+  });
+}
+
+/** 讀影片長度（秒）；瀏覽器讀不出來（例如某些 HEVC 格式）就回傳 null，不擋上傳 */
+function readVideoDuration(file: File): Promise<number | null> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement("video");
+    const done = (value: number | null) => {
+      URL.revokeObjectURL(url);
+      resolve(value);
+    };
+    const timer = setTimeout(() => done(null), 4000);
+    video.preload = "metadata";
+    video.onloadedmetadata = () => {
+      clearTimeout(timer);
+      done(Number.isFinite(video.duration) ? video.duration : null);
+    };
+    video.onerror = () => {
+      clearTimeout(timer);
+      done(null);
+    };
+    video.src = url;
+  });
+}
+
+const attr = (v: string | number) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+
 export default function CKEditorField({ onChange, initialData }) {
   const editorRef = useRef<any>(null);
+  // 影片上傳狀態：null 沒有在傳；0～1 上傳進度；"processing" 傳完了、Cloudinary 在轉檔
+  const [videoStatus, setVideoStatus] = useState<number | "processing" | null>(null);
+  const [videoError, setVideoError] = useState("");
+  const uploadingVideo = useRef(false);
+
+  const handleVideoFile = async (editor: any, file: File) => {
+    if (uploadingVideo.current) {
+      alert("上一支影片還在上傳，等它完成再傳下一支");
+      return;
+    }
+    setVideoError("");
+    if (file.size > MAX_VIDEO_SIZE) {
+      setVideoError(`影片太大（${Math.round(file.size / 1024 / 1024)}MB），上限是 100MB。可以先剪短，或改放 YouTube 再用「插入媒體」嵌入`);
+      return;
+    }
+    const duration = await readVideoDuration(file);
+    if (
+      duration != null &&
+      duration > 60 &&
+      !confirm(`這支影片有 ${Math.round(duration)} 秒。超過 1 分鐘的影片建議放 YouTube（不佔 Cloudinary 的流量額度），還是要上傳嗎？`)
+    ) {
+      return;
+    }
+    // 像 GIF 一樣靜音自動循環（適合風景短片），或一般影片（點了才播、有聲音）
+    const loop = confirm(
+      "要設成像 GIF 一樣「靜音、自動循環播放」嗎？\n\n確定：靜音自動循環（適合瀑布、雲海這類風景短片）\n取消：一般影片（讀者按播放才開始、有聲音）",
+    );
+
+    uploadingVideo.current = true;
+    setVideoStatus(0);
+    try {
+      const video = await uploadVideo(file, (ratio) => setVideoStatus(ratio >= 1 ? "processing" : ratio));
+      const playback = loop ? 'autoplay muted loop playsinline' : 'controls playsinline preload="metadata"';
+      const html =
+        `<video src="${attr(video.url)}" poster="${attr(video.poster)}" width="${attr(video.width)}" height="${attr(video.height)}" ${playback} ` +
+        'style="display:block;width:100%;height:auto;border-radius:6px;"></video>';
+      // 游標停在另一個「嵌入 HTML」上時，執行指令會「取代」它的內容，所以先把游標移到它後面
+      const selected = editor.model.document.selection.getSelectedElement();
+      if (selected?.name === "rawHtml") {
+        editor.model.change((writer: any) => writer.setSelection(selected, "after"));
+      }
+      editor.execute("htmlEmbed", html);
+      editor.editing.view.focus();
+    } catch (err: any) {
+      setVideoError(err?.message ?? "影片上傳失敗，請稍後再試");
+    } finally {
+      uploadingVideo.current = false;
+      setVideoStatus(null);
+    }
+  };
+  const handleVideoRef = useRef(handleVideoFile);
+  handleVideoRef.current = handleVideoFile;
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -144,6 +239,20 @@ export default function CKEditorField({ onChange, initialData }) {
         </button>
       </div>
       {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
+      {videoStatus !== null && (
+        <div className="mb-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
+          {videoStatus === "processing"
+            ? "影片已上傳，Cloudinary 正在轉檔壓縮（30 秒的影片大約要十幾秒到 1 分鐘）…"
+            : `影片上傳中… ${Math.round(videoStatus * 100)}%`}
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-amber-200">
+            <div
+              className={`h-full bg-[#b04c1e] transition-all ${videoStatus === "processing" ? "w-full animate-pulse" : ""}`}
+              style={videoStatus === "processing" ? undefined : { width: `${Math.round(videoStatus * 100)}%` }}
+            />
+          </div>
+        </div>
+      )}
+      {videoError && <p className="mb-2 text-sm text-red-600">{videoError}</p>}
 
       <CKEditor
         editor={ClassicEditor}
@@ -161,6 +270,8 @@ export default function CKEditorField({ onChange, initialData }) {
           syncOffset();
           window.addEventListener("resize", syncOffset);
           (editor as any).on("destroy", () => window.removeEventListener("resize", syncOffset));
+          // 工具列「上傳影片」選好檔案後
+          (editor as any).on("uploadVideo:file", (_evt: any, file: File) => handleVideoRef.current(editor, file));
         }}
         config={{
           licenseKey: "GPL",
@@ -194,6 +305,7 @@ export default function CKEditorField({ onChange, initialData }) {
             ImageTextAlternative,
             ImageCaption,
             ServerUploadAdapterPlugin,
+            VideoUploadButtonPlugin,
             MediaEmbed,
             AutoMediaEmbed,
             HtmlEmbed,
@@ -229,6 +341,7 @@ export default function CKEditorField({ onChange, initialData }) {
             "|",
             "link",
             "uploadImage",
+            "uploadVideo",
             "mediaEmbed",
             "htmlEmbed",
             "|",
@@ -280,6 +393,12 @@ export default function CKEditorField({ onChange, initialData }) {
                   'loading="lazy" allowfullscreen></iframe></div>',
               },
             ],
+          },
+          htmlEmbed: {
+            // 編輯器裡直接顯示嵌入內容的樣子（上傳的影片看得到畫面，而不是一堆 HTML 原始碼）。
+            // 不另外過濾 HTML：只有管理者能編輯文章，內容都是自己貼的
+            showPreviews: true,
+            sanitizeHtml: (html: string) => ({ html, hasChanged: false }),
           },
           image: {
             // toggleImageCaption：點圖片後按「註解」按鈕，圖片下方會出現一行可以輸入說明文字的欄位
