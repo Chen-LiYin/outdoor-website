@@ -548,11 +548,14 @@ export default function ArticleForm() {
           </div>
         </div>
 
-        {formError && (
-          <p className="mt-4 text-sm text-red-600 text-right">{formError}</p>
-        )}
-
-        <div className="my-6 flex items-center justify-end gap-x-3">
+        {/* 儲存按鈕固定在畫面底部：文章再長都不用捲到最下面才能存 */}
+        <div
+          className="sticky bottom-0 z-40 mt-6 flex flex-wrap items-center justify-end gap-x-3 gap-y-2 border-t border-gray-200 bg-white/95 px-1 pt-3 backdrop-blur"
+          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+        >
+          {formError && (
+            <p className="mr-auto text-sm text-red-600">{formError}</p>
+          )}
           <button
             type="button"
             onClick={() => router.push("/Dashboard/Dashboard?tab=文章管理")}

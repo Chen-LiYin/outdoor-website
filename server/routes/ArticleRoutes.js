@@ -1,6 +1,7 @@
 const express = require("express");
 const Article = require("../models/Article");
 const { isAdmin } = require("../middleware/auth");
+const { notifyArticleChange } = require("../utils/indexNow");
 const router = express.Router();
 
 // 後台送來的地點清單：只留需要的欄位、座標必須是合理的數字，最多 100 個；
@@ -165,6 +166,7 @@ router.post("/", async (req, res) => {
   try {
     const newArticle = await article.save();
     res.status(201).json(newArticle);
+    notifyArticleChange(null, newArticle); // 發布的話通知搜尋引擎（在背景送，不拖慢存檔）
   } catch (error) {
     res.status(400).json({ message: saveErrorMessage(error) });
   }
@@ -175,6 +177,8 @@ router.patch("/:id", async (req, res) => {
   try {
     const article = await Article.findById(req.params.id);
     if (!article) return res.status(404).json({ message: "Article not found" });
+    // 記下存檔前的狀態和網址：從已發布改成草稿、或改了網址代稱，也要通知搜尋引擎
+    const before = { _id: article._id, slug: article.slug, status: article.status };
     article.title = req.body.title;
     article.start_date = req.body.start_date;
     article.end_date = req.body.end_date;
@@ -190,6 +194,7 @@ router.patch("/:id", async (req, res) => {
     if (req.body.slug !== undefined) article.slug = cleanSlug(req.body.slug);
     const updatedArticle = await article.save();
     res.json(updatedArticle);
+    notifyArticleChange(before, updatedArticle);
   } catch (error) {
     res.status(400).json({ message: saveErrorMessage(error) });
   }
@@ -201,6 +206,7 @@ router.delete("/:id", async (req, res) => {
     const article = await Article.findByIdAndDelete(req.params.id);
     if (!article) return res.status(404).json({ message: "Article not found" });
     res.json({ message: "Article deleted" });
+    notifyArticleChange(article, null); // 公開過的文章被刪掉，讓搜尋引擎知道這頁沒了
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

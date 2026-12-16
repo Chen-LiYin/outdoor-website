@@ -248,7 +248,6 @@ button {
   border-radius: 6px;
 }
 
-/* 其他嵌入的東西（表格、圖片、影片）也不能超出內文寬度 */
 /* 文章照片可以點開放大（有連結的照片點了是開連結，不改游標） */
 .article-body img {
   cursor: zoom-in;
@@ -271,6 +270,7 @@ button {
   background: #000;
 }
 
+/* 其他嵌入的東西（表格、圖片、影片）也不能超出內文寬度 */
 .article-body .raw-html-embed {
   max-width: 100%;
   overflow-x: auto;

@@ -254,7 +254,7 @@ export default function CKEditorField({ onChange, initialData }) {
       {videoStatus !== null && (
         <div
           role="status"
-          className="fixed bottom-4 right-4 z-[60] w-80 max-w-[calc(100vw-2rem)] rounded-lg bg-white px-4 py-3 text-sm text-gray-800 shadow-lg ring-1 ring-black/10"
+          className="fixed bottom-20 right-4 z-[60] w-80 max-w-[calc(100vw-2rem)] rounded-lg bg-white px-4 py-3 text-sm text-gray-800 shadow-lg ring-1 ring-black/10"
         >
           <p className="mb-1 font-semibold">🎬 上傳影片</p>
           {videoStatus === "processing"
@@ -272,7 +272,7 @@ export default function CKEditorField({ onChange, initialData }) {
       {videoError && videoStatus === null && (
         <div
           role="alert"
-          className="fixed bottom-4 right-4 z-[60] w-80 max-w-[calc(100vw-2rem)] rounded-lg bg-white px-4 py-3 text-sm text-red-700 shadow-lg ring-1 ring-red-200"
+          className="fixed bottom-20 right-4 z-[60] w-80 max-w-[calc(100vw-2rem)] rounded-lg bg-white px-4 py-3 text-sm text-red-700 shadow-lg ring-1 ring-red-200"
         >
           <div className="flex items-start gap-2">
             <p className="flex-1">

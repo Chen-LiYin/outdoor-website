@@ -4,6 +4,7 @@ import { getArticles, deleteArticle, Article } from '../../lib/api';
 import { useTags } from '../../lib/tags';
 import Image from 'next/image';
 import { articlePath } from '../../lib/seo';
+import { FaEdit, FaTrashAlt } from 'react-icons/fa';
 
 export default function ArticleTable() {
   const router = useRouter();
@@ -221,23 +222,30 @@ export default function ArticleTable() {
                       <td className="px-2 py-3 whitespace-nowrap">
                         {article.status === 'draft' ? '草稿' : '已發布'}
                       </td>
+                      {/* 跟其他管理表格（問與答）一樣用圖示；滑鼠移上去會顯示「編輯」「刪除」 */}
                       <td
                         className="px-2 py-3 whitespace-nowrap"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <a
-                          href={`/ArticleForm/ArticleForm?id=${article._id}`}
-                          className="text-[#b04c1e] hover:text-[#773313] mr-3"
-                        >
-                          編輯
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(article._id)}
-                          className="text-red-600 hover:text-red-800"
-                        >
-                          刪除
-                        </button>
+                        <div className="flex items-center justify-center gap-3">
+                          <a
+                            href={`/ArticleForm/ArticleForm?id=${article._id}`}
+                            aria-label={`編輯「${article.title}」`}
+                            title="編輯"
+                            className="p-1 text-gray-500 hover:text-blue-800"
+                          >
+                            <FaEdit className="w-4 h-4" />
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(article._id)}
+                            aria-label={`刪除「${article.title}」`}
+                            title="刪除"
+                            className="p-1 text-gray-500 hover:text-red-800"
+                          >
+                            <FaTrashAlt className="w-4 h-4" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
